@@ -286,3 +286,32 @@ HTML 书源可以在 htmlReviews.reviews 和 htmlReviews.chapterReviews 中分�
 Reading 打开当前作品或章节的原始网址，并定位到编辑器或评论。回复时请在原帖下选择官网回复按钮。最终发送、验证码及结果提示由官网处理。返回后 Reading 刷新列表，不根据页面关闭推断发布成功。没有有效编号或编号重复的评论不会按列表顺序生成回复地址。两个字段只接受以字母开头的字母、数字、下划线与连字符，最多 64 字符，不接受脚本或网址。
 
 如果站点支持 JSON 接口，请使用 community 下的 publish 和 reply 配置原生编辑器。同一类评论只选一种接入方式。发版前检查未登录、已登录、读缓存、刷新、首条与末条回复，以及作品和章节是否各自指向正确的网址。
+
+## HTML 原生评论（Preview 47 起）
+
+在 htmlReviews 的 reviews 或 chapterReviews 中加入 nativeForm。两处互相独立，各自可只填 publish 或 reply。配置后以 nativeForm 为准。旧客户端仍使用 composeAnchor 和 replyPrefix。要求网页账户、user 作者选择器以及带稳定唯一 ID 的评论行。回复还要求 replyPrefix。
+
+```json
+{
+  "nativeForm": {
+    "publish": {
+      "form": "form.add",
+      "editor": "textarea",
+      "submit": "button[type=submit]"
+    },
+    "reply": {
+      "trigger": "a.reply",
+      "attribute": "data-target",
+      "form": "form.respond",
+      "target": "input[name=parent]",
+      "editor": "[contenteditable=true]",
+      "mirror": "input[name=content]",
+      "submit": "button[type=submit]"
+    }
+  }
+}
+```
+
+form 在原页面唯一匹配同源 POST 表单。editor、submit、可选的隐藏字段 mirror 和回复目标 target 均相对表单唯一匹配。trigger 在原评论内定位，用于展开回复表单。其 data 属性值须与 target 的值相同。链接按钮须无跳转或仅含锚点。
+
+用户在 Reading 确认发送后，由官网表单处理会话和提交。应用只在同页发现新增的评论编号且作者、正文匹配时确认成功。审核、验证码、分页或网站改写正文可能导致无法确认，此时先查看官网，避免重复发送。不满足这些条件的站点请使用官网编辑器或 JSON 接口。

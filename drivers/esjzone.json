@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "one.esjzone.reading",
   "name": "ESJ Zone",
-  "version": 7,
+  "version": 8,
   "format": "html",
   "baseUrl": "https://www.esjzone.one/",
   "catalog": "/list-21/",
@@ -59,7 +59,24 @@
       "quote": "blockquote",
       "ready": "#content_end",
       "composeAnchor": "reply",
-      "replyPrefix": "comment-"
+      "replyPrefix": "comment-",
+      "nativeForm": {
+        "publish": {
+          "form": "form.commentEditor",
+          "editor": ".fr-element[contenteditable=\"true\"]",
+          "mirror": "input[name=\"content\"]",
+          "submit": "a.btn-send[data-form=\"commentEditor\"][data-send=\"forum_reply\"]"
+        },
+        "reply": {
+          "form": "form.replyEditor",
+          "editor": ".fr-element[contenteditable=\"true\"]",
+          "mirror": "input[name=\"content\"]",
+          "submit": "a.btn-send[data-form=\"replyEditor\"][data-send=\"forum_reply\"]",
+          "trigger": "a.forum_reply",
+          "attribute": "data-comment",
+          "target": "input[name=\"reply\"]"
+        }
+      }
     },
     "chapterReviews": {
       "items": ".comments-section .comment",
@@ -69,7 +86,24 @@
       "quote": "blockquote",
       "ready": "#content_end",
       "composeAnchor": "reply",
-      "replyPrefix": "comment-"
+      "replyPrefix": "comment-",
+      "nativeForm": {
+        "publish": {
+          "form": "form.commentEditor",
+          "editor": ".fr-element[contenteditable=\"true\"]",
+          "mirror": "input[name=\"content\"]",
+          "submit": "a.btn-send[data-form=\"commentEditor\"][data-send=\"forum_reply\"]"
+        },
+        "reply": {
+          "form": "form.replyEditor",
+          "editor": ".fr-element[contenteditable=\"true\"]",
+          "mirror": "input[name=\"content\"]",
+          "submit": "a.btn-send[data-form=\"replyEditor\"][data-send=\"forum_reply\"]",
+          "trigger": "a.forum_reply",
+          "attribute": "data-comment",
+          "target": "input[name=\"reply\"]"
+        }
+      }
     }
   }
 }

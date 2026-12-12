@@ -17,6 +17,7 @@ class CommentContract(unittest.TestCase):
                 source = copy.deepcopy(self.source)
                 rule = source['htmlReviews'][area]
                 self.assertIn(field, rule)
+                rule.pop('nativeForm')
                 del rule[field]
                 validate(source)
                 for bad in ('', '#anchor', '/other', 'https://example.org/', 'x'*65):
@@ -30,9 +31,27 @@ class CommentContract(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate(self.source)
         for rule in self.source['htmlReviews'].values():
+            rule.pop('nativeForm')
             rule.pop('composeAnchor')
             rule.pop('replyPrefix')
         validate(self.source)
+
+    def test_native_forms(self):
+        for area in ('reviews','chapterReviews'):
+            for action in ('publish','reply'):
+                source = copy.deepcopy(self.source)
+                rule = source['htmlReviews'][area]
+                form = rule['nativeForm'][action]
+                rule['nativeForm'] = {action: form}
+                validate(source)
+                for key in ('editor','submit','form') + (('trigger','target','attribute') if action == 'reply' else ()):
+                    value = form.pop(key)
+                    with self.assertRaises(ValueError):
+                        validate(source)
+                    form[key] = value
+                form['script'] = 'unsupported'
+                with self.assertRaises(ValueError):
+                    validate(source)
 
     def test_conflicting_protocols(self):
         self.source['community'] = {'reviews': {'list': {'path': '/reviews'}}}
