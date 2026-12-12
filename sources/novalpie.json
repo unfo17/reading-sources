@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "cc.novalpie.reading",
   "name": "NovalPie",
-  "version": 4,
+  "version": 5,
   "format": "connector",
   "connector": "novalPie",
   "baseUrl": "https://novalpie.cc",
@@ -387,10 +387,42 @@
   },
   "menus": {
     "novalPie": {
-      "label": "NovalPie 书目"
+      "label": "NovalPie 书目",
+      "sorts": [
+        "postDate",
+        "allVisit",
+        "goodNum"
+      ]
     },
     "novalPieFavorites": {
       "label": "NovalPie 收藏"
     }
-  }
+  },
+  "searchModes": [
+    {
+      "id": "all",
+      "name": "综合",
+      "hint": "搜索书名、作者或标签"
+    },
+    {
+      "id": "title",
+      "name": "书名",
+      "hint": "搜索书名"
+    },
+    {
+      "id": "author",
+      "name": "作者",
+      "hint": "搜索作者"
+    },
+    {
+      "id": "tags",
+      "name": "标签",
+      "hint": "搜索标签"
+    },
+    {
+      "id": "id",
+      "name": "ID",
+      "hint": "输入书籍 ID"
+    }
+  ]
 }

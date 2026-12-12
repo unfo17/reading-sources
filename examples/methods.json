@@ -17,7 +17,17 @@
   "sections": [
     {
       "name": "排行",
-      "path": "/api/top?page={page}"
+      "path": "/api/top?page={page}",
+      "filters": [
+        {
+          "name": "榜单周期",
+          "parameter": "period",
+          "options": {
+            "week": "周榜",
+            "month": "月榜"
+          }
+        }
+      ]
     },
     {
       "name": "我的收藏",
@@ -163,5 +173,49 @@
         ]
       }
     }
-  }
+  },
+  "catalogLabel": "全部小说",
+  "searchModes": [
+    {
+      "id": "all",
+      "name": "综合",
+      "hint": "搜索书名、作者或标签"
+    },
+    {
+      "id": "title",
+      "name": "书名",
+      "hint": "搜索书名"
+    },
+    {
+      "id": "author",
+      "name": "作者",
+      "hint": "搜索作者"
+    },
+    {
+      "id": "tags",
+      "name": "标签",
+      "hint": "搜索标签"
+    },
+    {
+      "id": "original",
+      "name": "原文书名",
+      "hint": "搜索原文书名",
+      "path": "/api/original?q={query}&page={page}"
+    }
+  ],
+  "queries": {
+    "search": {
+      "scope": "{field}"
+    }
+  },
+  "filters": [
+    {
+      "name": "排序",
+      "parameter": "sort",
+      "options": {
+        "updated": "最近更新",
+        "popular": "人气"
+      }
+    }
+  ]
 }

@@ -35,3 +35,7 @@ NovalPie 的浏览器规则负责发送官网请求、提取章节正文、读�
 ### Preview 43
 
 [字段转换说明](AUTHORING.md) 与 [JSON 模板](examples/methods.json) 支持多语言标题回退、作者数组合并和标签整理。机翻机器人与 NovalPie 的第 4 版扩展还提供栏目配置和接口依赖清单。运行 `node tools/browser_test.js` 可离线验证浏览器请求、正文、积分确认及分块导出，不连接真实账号。
+
+### Preview 44
+
+[搜索方式与发现栏目](AUTHORING.md) 支持自定义搜索模式、登录可见栏目与独立筛选。可从 [完整模板](examples/methods.json) 开始修改。

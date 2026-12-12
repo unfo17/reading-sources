@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "cc.novelia.reading",
   "name": "机翻机器人",
-  "version": 4,
+  "version": 5,
   "format": "connector",
   "connector": "novelia",
   "baseUrl": "https://n.novelia.cc",
@@ -514,7 +514,11 @@
   "authOrigin": "https://auth.novelia.cc",
   "menus": {
     "web": {
-      "label": "网络小说"
+      "label": "网络小说",
+      "sorts": [
+        "allVisit",
+        "fullFlag"
+      ]
     },
     "wenku": {
       "label": "文库小说"
@@ -549,5 +553,22 @@
     "wenkuFavorites": {
       "label": "文库小说收藏"
     }
-  }
+  },
+  "searchModes": [
+    {
+      "id": "all",
+      "name": "综合",
+      "hint": "搜索书名、作者或标签"
+    },
+    {
+      "id": "tags",
+      "name": "标签",
+      "hint": "搜索标签"
+    },
+    {
+      "id": "id",
+      "name": "ID",
+      "hint": "来源/书号或文库 ID"
+    }
+  ]
 }

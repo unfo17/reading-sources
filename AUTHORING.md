@@ -209,3 +209,35 @@ python3 tools/rebuild_index.py --check
 - matches 支持 oneOf 精确匹配或 contains 子串匹配。html 提取纯文字。seconds 将整数秒时间戳转成本地 ISO 时间字符串。
 - 每个对象最多 48 条规则，每条最多 16 个路径。规则无法执行脚本或发起请求。
 - 仅在实际网站返回对应字段时使用示例。更新后增加 version 并重新生成索引。
+
+## 搜索方式与发现栏目（Preview 44 起）
+
+HTML 和 JSON 扩展都可以声明以下字段。完整配置见 examples/methods.json。
+
+```json
+{
+  "catalogLabel": "全部小说",
+  "catalog": "/api/latest?page={page}",
+  "search": "/api/find?q={query}&page={page}",
+  "searchModes": [
+    {"id":"all","name":"综合","hint":"搜索书名、作者或标签"},
+    {"id":"author","name":"作者"},
+    {"id":"original","name":"原文书名","path":"/api/original?q={query}&page={page}"}
+  ],
+  "queries": {"search":{"scope":"{field}"}},
+  "filters": [
+    {"name":"排序","parameter":"sort","options":{"new":"最新","hot":"热门"}}
+  ],
+  "sections": [
+    {"name":"我的收藏","path":"/api/me/books?page={page}","requiresLogin":true},
+    {"name":"排行榜","path":"/api/top?page={page}","filters":[
+      {"name":"周期","parameter":"period","options":{"week":"周榜","month":"月榜"}}
+    ]}
+  ]
+}
+```
+
+- searchModes 按声明顺序展示，首项为默认值。只有一个选项时隐藏选择栏。最多 24 项，编号唯一，建议使用 all、title、author、tags、id 表示通用语义，也可自定义。模式相同的书源可在切换时保留选项。
+- search 或模式专属 path 可使用 {field}。queries.search 对所有搜索模式生效，示例中的作者搜索会发送 scope=author。只填写网站可以实际处理的模式。
+- catalogLabel 为默认栏目名称。sections 按顺序追加栏目。使用 requiresLogin 时还需要配置 webAccount，没有登录能力时删除私有栏目。
+- filters 仅用于发现页的当前栏目，选项键是请求参数值，首项为默认值。每个栏目最多 12 组，每组最多 64 项。避免使用分页等已有参数名。点击应用后生效，切换栏目各自保留，重启后恢复默认。

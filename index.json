@@ -5,23 +5,23 @@
     {
       "id": "one.esjzone.reading",
       "name": "ESJ Zone",
-      "version": 3,
+      "version": 4,
       "manifest": "sources/esjzone.json",
-      "sha256": "fc618afc3bcfc247248b0c80783b1fb31a269c42456be5e3cd91dbd188c021e8"
+      "sha256": "4acacf9b243e1ba220625773ca4e048537f65c97e7aface8200dc5d8268f5e93"
     },
     {
       "id": "cc.novalpie.reading",
       "name": "NovalPie",
-      "version": 4,
+      "version": 5,
       "manifest": "sources/novalpie.json",
-      "sha256": "f548a3232f81169ceb8342f6cc41cd07d1e0e62b79db28eb4d83057392ca0381"
+      "sha256": "07ca80ca30f67ad5226b84698dd1edd4b1cc2a3b711c3d38cc83646e647316be"
     },
     {
       "id": "cc.novelia.reading",
       "name": "机翻机器人",
-      "version": 4,
+      "version": 5,
       "manifest": "sources/novelia.json",
-      "sha256": "e6aaaf372370852cf0498bac1970c3e892fb522d3be455002e2ad030cac07fba"
+      "sha256": "afd5a0fd322c408457819bba5ec45269d174e745af8b8e776bee2498b6cc9180"
     }
   ]
 }

@@ -50,6 +50,29 @@ def validate(source):
             check(isinstance(path, str) and token in path and path.startswith('/')
                   and not path.startswith('//') and not re.search(r'[{}#\\]', path.replace(token, '1')),
                   f'{name} 需要包含 {token} 的站内路径')
+    if 'searchModes' in source:
+        modes=source['searchModes']
+        check(isinstance(modes,list) and 1<=len(modes)<=24, '搜索方式需要 1 至 24 项')
+        seen=set()
+        for mode in modes:
+            key=mode['id']
+            check(re.fullmatch(r'[a-zA-Z][a-zA-Z0-9_-]{0,47}',key) and key not in seen, '搜索编号无效或重复')
+            seen.add(key)
+            check(0<len(mode['name'].strip())<=24 and 0<len(mode.get('hint','-').strip())<=100,'搜索名称或提示无效')
+            if 'path' in mode:
+                path=mode['path']
+                check(path.startswith('/') and not path.startswith('//') and '{query}' in path, '搜索路径必须包含 {query} 且同源')
+    for section in [source,*source.get('sections',[])]:
+        filters=section.get('filters',[])
+        check(isinstance(filters,list) and len(filters)<=12,'栏目筛选不可超过 12 项')
+        seen=set()
+        for item in filters:
+            key=item['parameter']
+            check(re.fullmatch(r'[A-Za-z][A-Za-z0-9_.-]{0,63}',key) and key not in seen,'筛选参数无效或重复')
+            seen.add(key)
+            options=item['options']
+            check(0<len(item['name'].strip())<=48 and isinstance(options,dict) and 0<len(options)<=64 and
+                  all(0<len(k.strip())<=128 and 0<len(v.strip())<=64 for k,v in options.items()), '筛选选项无效')
     if fmt != 'connector':
         check(source.get('catalog'), '缺少 catalog')
         check(not source.get('requiresLogin') or source.get('webAccount'), '缺少账户配置')
