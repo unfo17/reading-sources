@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "cc.novalpie.reading",
   "name": "NovalPie",
-  "version": 2,
+  "version": 3,
   "format": "connector",
   "connector": "novalPie",
   "baseUrl": "https://novalpie.cc",
@@ -62,6 +62,147 @@
       "updated": "updatedAt|updated_at",
       "status": "status",
       "spans": "spans"
+    },
+    "queries": {
+      "search": {
+        "page": "{page}",
+        "limit": "60",
+        "tags": "{tags?}",
+        "q": "{query?}",
+        "scope": {
+          "by": "field",
+          "title": "title",
+          "author": "author",
+          "default": "all"
+        },
+        "match_type": "fuzzy_strict",
+        "sort_by": {
+          "by": "sort",
+          "postDate": "created_at",
+          "goodNum": "favorite_count",
+          "allVisit": "site_read_count",
+          "default": {
+            "by": "mode",
+            "search": "relevance",
+            "default": "updated_at"
+          }
+        },
+        "sort_order": "desc"
+      },
+      "favorites": {
+        "page": "{page}",
+        "limit": "20",
+        "type": "novel",
+        "sort_field": "created_at",
+        "sort_order": "desc",
+        "search": "{query?}"
+      }
+    }
+  },
+  "community": {
+    "reviews": {
+      "list": {
+        "path": "/comments",
+        "query": {
+          "type": "book",
+          "book_id": "{book}",
+          "page": "{page}",
+          "limit": 10
+        },
+        "items": "comments",
+        "pages": "pagination.pages"
+      },
+      "children": "replies",
+      "fields": {
+        "user": "authorName",
+        "userId": "authorId",
+        "timestamp": "createdAt",
+        "replies": "replyCount"
+      },
+      "publish": {
+        "path": "/comments",
+        "method": "POST",
+        "body": {
+          "type": "book",
+          "book_id": "{book}",
+          "content": "{content}"
+        }
+      },
+      "reply": {
+        "path": "/comments/{reply}/replies",
+        "method": "POST",
+        "body": {
+          "content": "{content}"
+        }
+      }
+    },
+    "chapterReviews": {
+      "list": {
+        "path": "/comments",
+        "query": {
+          "type": "chapter",
+          "book_id": "{book}",
+          "chapter_id": "{chapter}",
+          "page": "{page}",
+          "limit": 10
+        },
+        "items": "comments",
+        "pages": "pagination.pages"
+      },
+      "children": "replies",
+      "fields": {
+        "user": "authorName",
+        "userId": "authorId",
+        "timestamp": "createdAt",
+        "replies": "replyCount"
+      },
+      "publish": {
+        "path": "/comments",
+        "method": "POST",
+        "body": {
+          "type": "chapter",
+          "book_id": "{book}",
+          "chapter_id": "{chapter}",
+          "content": "{content}"
+        }
+      },
+      "reply": {
+        "path": "/comments/{reply}/replies",
+        "method": "POST",
+        "body": {
+          "content": "{content}"
+        }
+      }
+    },
+    "favorite": {
+      "status": {
+        "path": "/favorites/status",
+        "query": {
+          "object_id": "{book}",
+          "type": "{platform}"
+        }
+      },
+      "field": "is_favorite|isFavorite|favorited|is_favorited|isFavorited|@",
+      "add": {
+        "path": "/favorites",
+        "method": "POST",
+        "body": {
+          "object_id": "{book}",
+          "favorite_type": "{platform}",
+          "action": "add",
+          "group_id": 0
+        }
+      },
+      "remove": {
+        "path": "/favorites",
+        "method": "POST",
+        "body": {
+          "object_id": "{book}",
+          "favorite_type": "{platform}",
+          "action": "remove",
+          "group_id": 0
+        }
+      }
     }
   }
 }

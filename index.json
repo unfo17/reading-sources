@@ -12,16 +12,16 @@
     {
       "id": "cc.novalpie.reading",
       "name": "NovalPie",
-      "version": 2,
+      "version": 3,
       "manifest": "sources/novalpie.json",
-      "sha256": "de019f348603371d604c803ff449033e1b416f1b740a67b1ecf7f82324aefcf1"
+      "sha256": "396183957b5cd2f494da5b3b28ec3f9832d86a653d9fc524da2426ca858d93c3"
     },
     {
       "id": "cc.novelia.reading",
       "name": "机翻机器人",
-      "version": 2,
+      "version": 3,
       "manifest": "sources/novelia.json",
-      "sha256": "7dc0ec44fcf26e0bd5b3c7a22ecd2ebb7079d235f3d9e2b42eedc48371ed14b4"
+      "sha256": "cf9139dfeb1488f5ace30478f25c0c6cd15b683da664316961f7521a0d6811b0"
     }
   ]
 }

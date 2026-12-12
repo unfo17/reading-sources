@@ -12,6 +12,12 @@ https://raw.githubusercontent.com/unfo17/reading-sources/main/index.json
 
 [通用扩展开发指南](AUTHORING.md) 包含可复制的 HTML 和 JSON 配置。Preview 40 起，第三方仓库也能声明官网账户、登录后栏目、分页搜索和公开 EPUB 下载。复制生成脚本和 `drivers/` 中需要的声明式配置即可创建自己的仓库。修改 `repository.json` 设置仓库名称。
 
+### 评论、收藏与标签
+
+[完整互动配置](examples/community.json) 支持图书和章节评论、回复、官网收藏、标签、官网链接及公开下载。按网站支持范围删除可选字段。Preview 41 统一了互动入口，机翻机器人和 NovalPie 的第 3 版扩展内含对应的请求参数、回复结构和收藏方式。
+
+运行 `python3 tools/rebuild_index.py --check` 可只读检查所有配置和索引。仓库在推送和提交拉取请求时自动校验。
+
 ## 更新规则
 
 1. 修改 `drivers/` 中对应的 JSON 文件。NovalPie 的浏览器规则放在 `drivers/novalpie/`。增加对应描述文件的 `version`。

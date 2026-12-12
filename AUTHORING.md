@@ -113,8 +113,40 @@
 - `sections` 最多 24 项，使用该书源的列表解析规则。列表、栏目和搜索地址支持 `{page}`，从 1 开始，末页之后应返回空列表。省略该参数时只请求一页。
 - `fields` 针对 JSON 接口，各层路径以当前对象为起点。列表、详情、章节正文分别由 `books`、`detail` 和 `paragraphs` 定位，`@` 表示响应根节点。列表项、详情对象和目录行的映射分别使用 `book.`、`detail.` 和 `chapter.` 前缀。未指定的字段沿用原名。正文为字符串数组。
 - `actions` 最多 8 个，`field` 是详情对象内的 JSON 路径或 HTML 链接元素选择器。缺失及跨域链接不显示。使用 `link` 打开浏览器，`@book` 指向图书详情原地址。使用 `epub` 下载不需要 Cookie 的公开同源直链，用户确认后导入本地书架，文件上限 64 MiB。
-- 扩展不执行第三方自定义脚本。积分支付、发评论、修改收藏、专用令牌协议等需要额外协议支持。机翻机器人和 NovalPie 的旧版 connector 保留兼容，第三方请使用上面的声明式格式。
+- 扩展不执行第三方自定义脚本。积分支付和专用令牌协议仍需要额外支持。机翻机器人和 NovalPie 的旧版 connector 保留兼容，第三方请使用上面的声明式格式。
 
 ### 维护仓库
 
 可复制 [书源仓库的生成脚本](https://github.com/unfo17/reading-sources/blob/main/tools/rebuild_index.py)，在自己的仓库创建 `drivers/` 并放入每个书源的 JSON 文件。执行 `python3 tools/rebuild_index.py` 生成 `sources/` 和 `index.json`。发布后将 HTTPS 索引地址交给用户。仓库根目录可放置 `repository.json` 自定义仓库名，例如 `{"name":"我的书源"}`。
+
+## Preview 41 互动模板
+
+复制 [examples/community.json](https://github.com/unfo17/reading-sources/blob/main/examples/community.json) 后，保留网站支持的字段即可。没有评论时删除 `community.reviews` 和 `community.chapterReviews`。没有收藏时删除 `community.favorite`。没有下载时删除对应的 `actions` 条目。展示入口由实际声明决定，第三方书源不必注册 ID。
+
+### 作品、章节与标签
+
+- JSON 用 `fields.book.tags`、`fields.detail.tags` 对应标签数组或字符串，用 `fields.detail.id`、`fields.chapter.id` 对应网站编号。字段名含点，值表示相对于条目的点分路径。
+- HTML 用 `selectors.tags` 匹配标签元素，用 `selectors.bookId`、`selectors.chapterId` 提取页面和目录行中的编号文字。省略时取对应 URL 的最后一段。内部进度编号与网站编号分开。
+- 书目请求可声明 `queries.catalog`、`queries.search` 或以栏目名为键的参数表。支持 `{page}`、`{page0}`、`{query}`，分别代表从 1 和 0 开始的页码、搜索词。`{query?}` 在关键词为空时省略该参数。地址中的占位符与参数表选用一种即可。
+
+### 评论与回复
+
+`community.reviews` 和 `community.chapterReviews` 独立配置，使用相同格式，返回 JSON。阅读页优先打开本章评论，只有作品评论时打开作品评论。
+
+| 字段 | 作用 |
+|---|---|
+| list | GET 列表。items 指向数组，pages 指向总页数，也可提供 total 路径和 size 数值 |
+| fields | 将 id、user、userId、content、timestamp、title、replies 映射到评论对象，replies 指回复数 |
+| children | 嵌套回复数组路径。单独分页请求回复时改用 replies 操作 |
+| where、blocked | 匹配指定字段值，或过滤屏蔽标记为 true 的记录 |
+| publish、reply | 用户确认后提交评论或回复，省略相应字段时隐藏发送入口 |
+
+每个操作使用同源绝对路径 `path`，可附加 `query` 和 JSON 对象 `body`。读取使用 GET，写入明确填写 POST、PUT、PATCH 或 DELETE。变量包括 `{book}`、`{chapter}`、`{page}`、`{reply}`、`{content}`、`{folder}`。正文直接作为 JSON 字段值传递，不能作为代码执行。网页书源的写操作需要已验证的同源 Cookie 会话。需要专用签名、其他认证协议或额外验证码的网站不适用。
+
+### 官网收藏
+
+普通收藏提供 `status` 查询、`field` 布尔字段、`add` 和 `remove` 操作。分组收藏用 `current` 指向图书详情中的收藏夹编号，另填 `folders` 的 path、items、id 和 title。保存与取消时用 `{folder}` 引用目标或原收藏夹。在发现页查看个人书单可另配 requiresLogin 栏目。
+
+### 发布前自检
+
+执行 `python3 tools/rebuild_index.py`，再执行 `python3 tools/rebuild_index.py --check`。校验会检查版本递增、重复 ID、缺失操作、请求方法、索引与文件摘要。检查通过只说明配置和生成结果一致，实际接口还需使用获授权的账户测试。

@@ -1,42 +1,113 @@
-#!/usr/bin/env python3
-"""Rebuild the Reading source index from the versioned manifests."""
+"""Validate all source declarations before publishing any files."""
+import argparse
 import hashlib
 import json
 from pathlib import Path
+import re
+from urllib.parse import urlsplit
 
-root = Path(__file__).resolve().parents[1]
-(root / 'sources').mkdir(exist_ok=True)
-config = root / 'repository.json'
-name = json.loads(config.read_text(encoding='utf-8'))['name'] if config.exists() else '自定义书源'
-if not isinstance(name, str) or not name.strip() or len(name) > 100:
-    raise SystemExit('仓库名称应为 1 到 100 个字符')
-entries = []
-seen = set()
-for driver in sorted((root / 'drivers').glob('*.json')):
-    source = json.loads(driver.read_text(encoding='utf-8'))
-    scripts = {script.stem: script.read_text(encoding='utf-8')
-               for script in sorted(driver.with_suffix('').glob('*.js'))}
-    if scripts:
-        source['driver']['scripts'] = scripts
-    manifest = root / 'sources' / driver.name
-    payload = (json.dumps(source, ensure_ascii=False, indent=2) + '\n').encode()
-    if len(payload) > 256 * 1024:
-        raise SystemExit(f'书源描述文件超过 256 KiB：{manifest.name}')
-    manifest.write_bytes(payload)
-    source_id = source['id']
-    if source_id in seen or source['schema'] != 1:
-        raise SystemExit(f'书源 ID 重复或格式无效：{manifest.name}')
-    seen.add(source_id)
-    entries.append({
-        'id': source_id,
-        'name': source['name'],
-        'version': source['version'],
-        'manifest': manifest.relative_to(root).as_posix(),
-        'sha256': hashlib.sha256(payload).hexdigest(),
-    })
-if not entries:
-    raise SystemExit('还没有可发布的书源')
-index = {'schema': 1, 'name': name, 'extensions': entries}
-(root / 'index.json').write_text(
-    json.dumps(index, ensure_ascii=False, indent=2) + '\n', encoding='utf-8',
-)
+
+def check(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def encode(data):
+    return (json.dumps(data, ensure_ascii=False, indent=2) + '\n').encode()
+
+
+def validate(source):
+    check(source.get('schema') == 1, 'schema 必须为 1')
+    check(re.fullmatch(r'[a-z0-9]+(?:[.-][a-z0-9]+)+', source['id']) and len(source['id']) <= 96, '书源 ID 无效')
+    check(type(source['version']) is int and 0 < source['version'] <= 2147483647, '版本应为正整数')
+    check(0 < len(source['name'].strip()) <= 100, '书源名称无效')
+    if 'baseUrl' in source:
+        base = urlsplit(source['baseUrl'])
+        check(base.scheme == 'https' and base.hostname and not base.username and not base.password
+              and base.port in (None, 443) and not base.fragment, '需要 HTTPS 网站地址')
+    fmt = source['format']
+    check(fmt in ('html', 'json', 'connector'), '不支持的书源格式')
+    if fmt != 'connector':
+        check(source.get('catalog'), '缺少 catalog')
+        check(not source.get('requiresLogin') or source.get('webAccount'), '缺少账户配置')
+        if fmt == 'html':
+            for field in ('books', 'bookLink', 'chapters', 'chapterLink', 'content'):
+                check(source['selectors'].get(field), f'缺少 selectors.{field}')
+        if 'webAccount' in source:
+            for field in ('login', 'logout', 'profile', 'account'):
+                check(source['webAccount'].get(field), f'缺少 webAccount.{field}')
+        for action in source.get('actions', []):
+            check(action.get('type') in ('link', 'epub') and action.get('name') and action.get('field'), '书籍操作配置无效')
+    for area in ('community', 'volumeCommunity'):
+        for feature, config in source.get(area, {}).items():
+            check(feature in ('reviews', 'chapterReviews', 'favorite'), f'未知互动功能 {feature}')
+            if feature == 'favorite':
+                check(config.get('add') and config.get('remove') and (config.get('status') or config.get('current')), '缺少收藏操作')
+            else:
+                check(config.get('list'), f'{feature} 缺少 list')
+            for op in ('list', 'replies', 'reply', 'publish', 'status', 'add', 'remove', 'folders'):
+                if op not in config:
+                    continue
+                rule = config[op]
+                path = rule['path']
+                check(re.fullmatch(r'/[^/?#\\][^?#\\]*', path) and '..' not in path, f'{feature}.{op} 路径无效')
+                write = op in ('add', 'remove', 'publish', 'reply')
+                if write:
+                    check(fmt == 'connector' or source.get('webAccount'), f'{op} 需要 webAccount')
+                allowed = ('POST', 'PUT', 'DELETE', 'PATCH') if write else ('GET',)
+                check(rule.get('method', 'GET') in allowed, f'{feature}.{op} 请求方式不匹配')
+                for field in ('body', 'query'):
+                    check(isinstance(rule.get(field, {}), dict), f'{feature}.{op}.{field} 需要对象')
+
+
+def build(root, verify):
+    config = root / 'repository.json'
+    name = json.loads(config.read_text(encoding='utf-8'))['name'] if config.exists() else '自定义书源'
+    check(isinstance(name, str) and 0 < len(name.strip()) <= 100, '仓库名称无效')
+    index = root / 'index.json'
+    previous = {e['id']: e for e in json.loads(index.read_bytes())['extensions']} if index.exists() else {}
+    entries, seen, output = [], set(), {}
+    for driver in sorted((root / 'drivers').glob('*.json')):
+        try:
+            source = json.loads(driver.read_bytes())
+            validate(source)
+            scripts = {script.stem: script.read_text(encoding='utf-8')
+                       for script in sorted(driver.with_suffix('').glob('*.js'))}
+            if scripts:
+                check(source['format'] == 'connector', '声明式书源不执行脚本')
+                source['driver']['scripts'] = scripts
+            manifest = root / 'sources' / driver.name
+            payload = encode(source)
+            check(len(payload) <= 256 * 1024, '书源描述超过 256 KiB')
+            key = source['id']
+            check(key not in seen, '重复的书源 ID')
+            seen.add(key)
+            digest = hashlib.sha256(payload).hexdigest()
+            old = previous.get(key)
+            if old:
+                check(source['version'] > old['version'] or
+                      (source['version'] == old['version'] and digest == old['sha256']), '配置变化后请提高 version')
+            entries.append(dict(id=key, name=source['name'], version=source['version'],
+                                manifest=manifest.relative_to(root).as_posix(), sha256=digest))
+            output[manifest] = payload
+        except (ValueError, TypeError, KeyError, AttributeError) as error:
+            raise SystemExit(f'{driver.name}: {error}') from error
+    check(0 < len(entries) <= 256, '仓库需要 1 至 256 个书源')
+    output[index] = encode(dict(schema=1, name=name, extensions=entries))
+    check(len(output[index]) <= 256 * 1024, '索引超过 256 KiB')
+    for path, payload in output.items():
+        if verify:
+            check(path.is_file() and path.read_bytes() == payload, f'请重新生成 {path.name}')
+        else:
+            path.parent.mkdir(exist_ok=True)
+            path.write_bytes(payload)
+    print(f'{name} · {len(entries)} 个书源校验通过')
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--check', action='store_true', help='仅校验，不写入文件')
+    try:
+        build(Path(__file__).resolve().parents[1], parser.parse_args().check)
+    except ValueError as error:
+        raise SystemExit(str(error)) from error

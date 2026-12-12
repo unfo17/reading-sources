@@ -1,0 +1,20 @@
+name: Validate source repository
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 tools/rebuild_index.py --check
+      - run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import json
+          from tools.rebuild_index import validate
+          for example in Path('examples').glob('*.json'):
+              validate(json.loads(example.read_bytes()))
+          PY

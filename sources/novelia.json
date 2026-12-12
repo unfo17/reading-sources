@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "cc.novelia.reading",
   "name": "机翻机器人",
-  "version": 2,
+  "version": 3,
   "format": "connector",
   "connector": "novelia",
   "baseUrl": "https://n.novelia.cc",
@@ -102,6 +102,191 @@
       "volumeId": "volumeId",
       "webFolders": "favoredWeb",
       "wenkuFolders": "favoredWenku"
+    },
+    "queries": {
+      "web": {
+        "page": "{page0}",
+        "pageSize": "20",
+        "query": "{query}",
+        "provider": "{providers}",
+        "type": {
+          "by": "sort",
+          "fullFlag": "2",
+          "default": "0"
+        },
+        "sort": {
+          "by": "sort",
+          "allVisit": "1",
+          "default": "0"
+        }
+      },
+      "wenku": {
+        "page": "{page0}",
+        "pageSize": "20",
+        "query": "{query}",
+        "level": "{level}"
+      },
+      "webFavorites": {
+        "page": "{page0}",
+        "pageSize": "20",
+        "query": "{query}",
+        "provider": "{providers}",
+        "type": {
+          "by": "sort",
+          "fullFlag": "2",
+          "default": "0"
+        },
+        "level": "1",
+        "sort": "create"
+      },
+      "wenkuFavorites": {
+        "page": "{page0}",
+        "pageSize": "20",
+        "query": "{query}",
+        "level": "{level}",
+        "sort": "create"
+      },
+      "syosetuRank": {
+        "type": "综合",
+        "page": "{page}",
+        "range": "{period}",
+        "status": "全部"
+      },
+      "kakuyomuRank": {
+        "genre": "综合",
+        "range": "{period}",
+        "status": "全部"
+      }
     }
-  }
+  },
+  "community": {
+    "reviews": {
+      "list": {
+        "path": "/api/v1/external/comment/novel/web-{provider}-{book}",
+        "query": {
+          "page": "{page}",
+          "page_size": 10
+        },
+        "items": "items",
+        "total": "total",
+        "size": 10
+      },
+      "replies": {
+        "path": "/api/v1/external/comment/novel/web-{provider}-{book}/{reply}/reply",
+        "query": {
+          "page": "{page}",
+          "page_size": 20
+        },
+        "items": "items",
+        "total": "total",
+        "size": 20
+      },
+      "fields": {
+        "user": "authorUsername",
+        "userId": "authorId",
+        "timestamp": "createdAt",
+        "replies": "replyCount"
+      },
+      "where": {
+        "status": 0
+      },
+      "blocked": "authorBlocked",
+      "publish": {
+        "path": "/api/v1/external/comment/novel/web-{provider}-{book}",
+        "method": "POST",
+        "body": {
+          "content": "{content}"
+        }
+      },
+      "reply": {
+        "path": "/api/v1/external/comment/novel/web-{provider}-{book}",
+        "method": "POST",
+        "body": {
+          "content": "{content}",
+          "rootId": "{reply}"
+        }
+      }
+    },
+    "favorite": {
+      "current": "favored",
+      "folders": {
+        "path": "/api/user/favored",
+        "items": "favoredWeb"
+      },
+      "add": {
+        "method": "PUT",
+        "path": "/api/user/favored-web/{folder}/{provider}/{book}"
+      },
+      "remove": {
+        "method": "DELETE",
+        "path": "/api/user/favored-web/{folder}/{provider}/{book}"
+      }
+    }
+  },
+  "volumeCommunity": {
+    "reviews": {
+      "list": {
+        "path": "/api/v1/external/comment/novel/wenku-{book}",
+        "query": {
+          "page": "{page}",
+          "page_size": 10
+        },
+        "items": "items",
+        "total": "total",
+        "size": 10
+      },
+      "replies": {
+        "path": "/api/v1/external/comment/novel/wenku-{book}/{reply}/reply",
+        "query": {
+          "page": "{page}",
+          "page_size": 20
+        },
+        "items": "items",
+        "total": "total",
+        "size": 20
+      },
+      "fields": {
+        "user": "authorUsername",
+        "userId": "authorId",
+        "timestamp": "createdAt",
+        "replies": "replyCount"
+      },
+      "where": {
+        "status": 0
+      },
+      "blocked": "authorBlocked",
+      "publish": {
+        "path": "/api/v1/external/comment/novel/wenku-{book}",
+        "method": "POST",
+        "body": {
+          "content": "{content}"
+        }
+      },
+      "reply": {
+        "path": "/api/v1/external/comment/novel/wenku-{book}",
+        "method": "POST",
+        "body": {
+          "content": "{content}",
+          "rootId": "{reply}"
+        }
+      }
+    },
+    "favorite": {
+      "current": "favored",
+      "folders": {
+        "path": "/api/user/favored",
+        "items": "favoredWenku"
+      },
+      "add": {
+        "method": "PUT",
+        "path": "/api/user/favored-wenku/{folder}/{book}"
+      },
+      "remove": {
+        "method": "DELETE",
+        "path": "/api/user/favored-wenku/{folder}/{book}"
+      }
+    }
+  },
+  "reviewOrigin": "https://forum.novelia.cc",
+  "authOrigin": "https://auth.novelia.cc"
 }

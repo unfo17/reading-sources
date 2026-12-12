@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "cc.novalpie.reading",
   "name": "NovalPie",
-  "version": 2,
+  "version": 3,
   "format": "connector",
   "connector": "novalPie",
   "baseUrl": "https://novalpie.cc",
@@ -63,6 +63,41 @@
       "status": "status",
       "spans": "spans"
     },
+    "queries": {
+      "search": {
+        "page": "{page}",
+        "limit": "60",
+        "tags": "{tags?}",
+        "q": "{query?}",
+        "scope": {
+          "by": "field",
+          "title": "title",
+          "author": "author",
+          "default": "all"
+        },
+        "match_type": "fuzzy_strict",
+        "sort_by": {
+          "by": "sort",
+          "postDate": "created_at",
+          "goodNum": "favorite_count",
+          "allVisit": "site_read_count",
+          "default": {
+            "by": "mode",
+            "search": "relevance",
+            "default": "updated_at"
+          }
+        },
+        "sort_order": "desc"
+      },
+      "favorites": {
+        "page": "{page}",
+        "limit": "20",
+        "type": "novel",
+        "sort_field": "created_at",
+        "sort_order": "desc",
+        "search": "{query?}"
+      }
+    },
     "scripts": {
       "chapter": "(() => {\n  if (location.origin !== \"{{origin}}\" ||\n      location.pathname !== {{path}} ||\n      document.readyState === 'loading') return false;\n  const article = document.querySelector('article.reader-content');\n  if (!article) return false;\n  const item = article.querySelector(':scope > .chapter-item[data-chapter-id=\"{{chapter}}\"]');\n  if (!item && article.querySelector(':scope > .chapter-item')) return false;\n  const blocks = item ? [item.querySelector(':scope > .chapter-separator + div:not([class])')] :\n    [...article.querySelectorAll(':scope > .page-container > .page-content, :scope > div:not([class])')];\n  for (const block of blocks) {\n    if (!block) continue;\n    const notice = block.querySelector('.max-w-md > .text-red-600');\n    const text = (notice?.innerText || block.innerText).trim();\n    if (notice || text.startsWith('加载章节内容失败：'))\n      return JSON.stringify({error:text});\n  }\n  const output = [];\n  let line = '';\n  const flush = () => {\n    const text = line.trim();\n    if (text) output.push(text);\n    line = '';\n  };\n  const visit = node => {\n    if (node.nodeType === Node.TEXT_NODE) {\n      line += node.textContent.replace(/\\s+/g, ' ');\n      return;\n    }\n    if (node.nodeType !== Node.ELEMENT_NODE ||\n        node.matches('script, style, template, [hidden], [aria-hidden=\"true\"], .loading-placeholder, .error-placeholder')) return;\n    if (node.tagName === 'IMG') {\n      const src = node.currentSrc || node.src;\n      if (src.startsWith('https://') && !src.includes('<!--image-->')) {\n        flush();\n        output.push('<!--image-->' + src + '<!--image-->');\n      }\n      return;\n    }\n    if (node.tagName === 'BR') {\n      flush();\n      return;\n    }\n    const block = node.matches('p, div, section, blockquote, li, h1, h2, h3, h4, h5, h6');\n    if (block) flush();\n    for (const child of node.childNodes) visit(child);\n    if (block) flush();\n  };\n  for (const block of blocks) {\n    if (!block) continue;\n    visit(block);\n    flush();\n  }\n  if (!output.length) return false;\n  const heading = item\n    ? item.querySelector(':scope > .chapter-separator > h2')?.textContent || item.dataset.chapterTitle\n    : document.querySelector('.reader-status-bar .status-chapter, .reader-status-bar-scroll .status-chapter')\n        ?.textContent.trim().match(/^.*?章-\"(.*)\"(?: \\(\\d+\\/\\d+\\))?$/)?.[1];\n  return JSON.stringify({\n    heading: heading?.replace(/\\s+/g, ' ').trim() || null,\n    paragraphs: output\n  });\n})()\n",
       "fileInfo": "  (() => {\n    if (!({{onExport}})) return false;\n    const job = window.__readingNovalPieExport;\n    return JSON.stringify(job.blob ? {name:job.filename,length:job.blob.size} :\n      (job.failure() ? {failed:true} : null));\n  })()\n",
@@ -70,6 +105,112 @@
       "quote": "(() => {\n  if (!({{onExport}})) return false;\n  const current = window.__readingNovalPieExport.quote();\n  if (!current) return document.querySelector('button[title=\"此书籍不允许下载\"]')\n    ? JSON.stringify({blocked:true}) : false;\n  const {balance, cost, minimum, available} = current;\n  return JSON.stringify({balance, cost, minimum, available});\n})()\n",
       "request": "(async () => {\n  if (location.origin !== \"{{origin}}\") return;\n  window.__readingNovalPieRequest = {{id}};\n  window.__readingNovalPieResponse = null;\n  const finish = result => {\n    if (window.__readingNovalPieRequest === {{id}})\n      window.__readingNovalPieResponse = JSON.stringify(result);\n  };\n  const request = {{request}};\n  const tokenKey = {{tokenKey}};\n  const read = store => {\n    try { return window[store].getItem(tokenKey); }\n    catch (_) { return null; }\n  };\n  const readToken = () => {\n    try {\n      const cookie = document.cookie.split('; ').find(v => v.startsWith(tokenKey + '='));\n      if (cookie) {\n        try { return decodeURIComponent(cookie.slice(tokenKey.length + 1)); }\n        catch (_) { return cookie.slice(tokenKey.length + 1); }\n      }\n    } catch (_) {}\n    return read('localStorage') || read('sessionStorage');\n  };\n  const expiresSoon = token => {\n    try {\n      const encoded = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');\n      const info = JSON.parse(atob(encoded.padEnd(Math.ceil(encoded.length / 4) * 4, '=')));\n      return Number.isFinite(info.exp) && info.exp * 1000 < Date.now() + 90000;\n    } catch (_) { return false; }\n  };\n  const deadline = Date.now() + request.deadline;\n  let token = readToken();\n  const call = async (address, method, body) => {\n    const budget = Math.min(deadline - Date.now(),\n      address === request.address ? request.timeout : 5000);\n    if (budget <= 0) return {status:0};\n    const abort = new AbortController();\n    const timer = setTimeout(() => abort.abort(), budget);\n    try {\n      const headers = {Accept:'application/json'};\n      if (token) headers.Authorization = 'Bearer ' + token;\n      if (body || method === 'POST') headers['Content-Type'] = 'application/json';\n      const response = await fetch(address, {\n        method, credentials:'same-origin', redirect:'manual', headers,\n        signal:abort.signal, ...(body ? {body:JSON.stringify(body)} : {})\n      });\n      if (response.type === 'opaqueredirect') return {status:302};\n      if (response.headers.get('cf-mitigated') === 'challenge')\n        return {status:403, challenge:true};\n      const json = response.headers.get('Content-Type')?.toLowerCase().includes('json');\n      if (response.ok && response.status !== 204 && !json) return {status:0};\n      const data = json ? await response.json() : null;\n      return {status:response.status, data};\n    } catch (_) {\n      return {status:0};\n    } finally {\n      clearTimeout(timer);\n    }\n  };\n  let renewal;\n  const renew = async () => {\n    renewal = await call({{refresh}}, 'POST');\n    if (renewal.status < 200 || renewal.status >= 300 || renewal.data?.success === false) return false;\n    const next = renewal.data?.token ?? renewal.data?.data?.token;\n    if (typeof next === 'string' && next.length) {\n      const preferred = !read('localStorage') && read('sessionStorage') ? 'sessionStorage' : 'localStorage';\n      for (const store of [preferred, 'sessionStorage']) {\n        try {\n          window[store].setItem(tokenKey, next);\n          document.cookie = tokenKey + '=; path=/; max-age=0; SameSite=Lax; Secure';\n          break;\n        } catch (_) {}\n      }\n      token = next;\n      return true;\n    }\n    token = readToken();\n    return true;\n  };\n  const retryable = status => [0, 408, 500, 502, 503, 504].includes(status);\n  try {\n    const canRenew = Boolean(token) && request.method !== 'DELETE';\n    if (canRenew && expiresSoon(token)) await renew();\n    const send = () => call(request.address, request.method, request.body);\n    let result = await send();\n    if (request.method === 'GET' && retryable(result.status)) {\n      await new Promise(resolve => setTimeout(resolve, 350));\n      result = await send();\n    }\n    if (result.status === 401 && canRenew && !renewal && await renew()) result = await send();\n    if (result.status === 401 && request.method !== 'DELETE') {\n      if (renewal && (retryable(renewal.status) || renewal.status === 429 || renewal.challenge)) {\n        result = renewal;\n      } else {\n        // An endpoint can reject access without invalidating the account.\n        const profile = request.address === {{profile}}\n            ? result : await call({{profile}}, 'GET');\n        result.signedOut = profile.status === 401;\n      }\n    }\n    if (renewal?.status >= 200 && renewal?.status < 300) result.renewed = true;\n    finish(result);\n  } catch (_) {\n    finish({status:0});\n  }\n})();\n",
       "submit": "  (() => ({{onExport}}) && window.__readingNovalPieExport.submit({{expected}}))()\n"
+    }
+  },
+  "community": {
+    "reviews": {
+      "list": {
+        "path": "/comments",
+        "query": {
+          "type": "book",
+          "book_id": "{book}",
+          "page": "{page}",
+          "limit": 10
+        },
+        "items": "comments",
+        "pages": "pagination.pages"
+      },
+      "children": "replies",
+      "fields": {
+        "user": "authorName",
+        "userId": "authorId",
+        "timestamp": "createdAt",
+        "replies": "replyCount"
+      },
+      "publish": {
+        "path": "/comments",
+        "method": "POST",
+        "body": {
+          "type": "book",
+          "book_id": "{book}",
+          "content": "{content}"
+        }
+      },
+      "reply": {
+        "path": "/comments/{reply}/replies",
+        "method": "POST",
+        "body": {
+          "content": "{content}"
+        }
+      }
+    },
+    "chapterReviews": {
+      "list": {
+        "path": "/comments",
+        "query": {
+          "type": "chapter",
+          "book_id": "{book}",
+          "chapter_id": "{chapter}",
+          "page": "{page}",
+          "limit": 10
+        },
+        "items": "comments",
+        "pages": "pagination.pages"
+      },
+      "children": "replies",
+      "fields": {
+        "user": "authorName",
+        "userId": "authorId",
+        "timestamp": "createdAt",
+        "replies": "replyCount"
+      },
+      "publish": {
+        "path": "/comments",
+        "method": "POST",
+        "body": {
+          "type": "chapter",
+          "book_id": "{book}",
+          "chapter_id": "{chapter}",
+          "content": "{content}"
+        }
+      },
+      "reply": {
+        "path": "/comments/{reply}/replies",
+        "method": "POST",
+        "body": {
+          "content": "{content}"
+        }
+      }
+    },
+    "favorite": {
+      "status": {
+        "path": "/favorites/status",
+        "query": {
+          "object_id": "{book}",
+          "type": "{platform}"
+        }
+      },
+      "field": "is_favorite|isFavorite|favorited|is_favorited|isFavorited|@",
+      "add": {
+        "path": "/favorites",
+        "method": "POST",
+        "body": {
+          "object_id": "{book}",
+          "favorite_type": "{platform}",
+          "action": "add",
+          "group_id": 0
+        }
+      },
+      "remove": {
+        "path": "/favorites",
+        "method": "POST",
+        "body": {
+          "object_id": "{book}",
+          "favorite_type": "{platform}",
+          "action": "remove",
+          "group_id": 0
+        }
+      }
     }
   }
 }
