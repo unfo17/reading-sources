@@ -87,7 +87,10 @@ def validate(source):
     for feature, rule in source.get('htmlReviews', {}).items():
         check(fmt == 'html' and feature in ('reviews', 'chapterReviews') and feature not in source.get('community', {}), '网页评论类型错误或重复')
         check(isinstance(rule, dict) and rule.get('items') and rule.get('content'), '网页评论缺少列表或正文选择器')
-        check(all(key in ('items','content','user','quote','timestamp','ready') and isinstance(value,str) and 0 < len(value.strip()) <= 256 for key,value in rule.items()), '网页评论选择器无效')
+        check(all(key in ('items','content','user','quote','timestamp','ready','composeAnchor','replyPrefix') and isinstance(value,str) and 0 < len(value.strip()) <= 256 for key,value in rule.items()), '网页评论选择器无效')
+        for key in ('composeAnchor','replyPrefix'):
+            if key in rule:
+                check(source.get('webAccount') and re.fullmatch(r'[a-zA-Z][a-zA-Z0-9_-]{0,63}',rule[key]), '网页发表需要账户与有效锚点')
     for area in ('community', 'volumeCommunity'):
         for feature, config in source.get(area, {}).items():
             check(feature in ('reviews', 'chapterReviews', 'favorite'), f'未知互动功能 {feature}')

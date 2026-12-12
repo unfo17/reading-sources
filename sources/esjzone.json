@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "one.esjzone.reading",
   "name": "ESJ Zone",
-  "version": 6,
+  "version": 7,
   "format": "html",
   "baseUrl": "https://www.esjzone.one/",
   "catalog": "/list-21/",
@@ -57,7 +57,9 @@
       "timestamp": ".comment-meta:not(.comment-floor)",
       "content": ".comment-text",
       "quote": "blockquote",
-      "ready": "#content_end"
+      "ready": "#content_end",
+      "composeAnchor": "reply",
+      "replyPrefix": "comment-"
     },
     "chapterReviews": {
       "items": ".comments-section .comment",
@@ -65,7 +67,9 @@
       "timestamp": ".comment-meta:not(.comment-floor)",
       "content": ".comment-text",
       "quote": "blockquote",
-      "ready": "#content_end"
+      "ready": "#content_end",
+      "composeAnchor": "reply",
+      "replyPrefix": "comment-"
     }
   }
 }

@@ -26,3 +26,4 @@ jobs:
             python3 "$root/tools/rebuild_index.py" --check
           done
       - run: node tools/browser_test.js
+      - run: python3 tools/test_review_contract.py

@@ -262,3 +262,27 @@ HTML 书源可用 htmlReviews.reviews 解析详情页书评，用 htmlReviews.ch
 ```
 
 items 和 content 必填。ready 用于判断页面是否加载成功，应选择没有评论时也存在的元素。其他字段均相对于每条评论。列表按网页顺序读取，包含页面内隐藏的分页，不自动请求其他页面。只需章节评论时将 reviews 换成 chapterReviews。旧版应用忽略 htmlReviews。
+
+## 官网编辑器（Preview 46 起）
+
+HTML 书源可以在 htmlReviews.reviews 和 htmlReviews.chapterReviews 中分别添加两个可选字段。需要配置 webAccount。没有发布权限的站点可省略这两个字段。
+
+| 字段 | 含义 | 示例 |
+| --- | --- | --- |
+| composeAnchor | 官网新评论表单附近的元素 ID，不带井号 | reply |
+| replyPrefix | 评论容器元素 ID 的固定前缀，后接十进制正整数 | comment- |
+
+例如页面内有 `<h4 id="reply">` 和 `<div class="comment" id="comment-123">`，则在对应规则中填写以下字段。
+
+```json
+{
+  "items": ".comment",
+  "content": ".comment-text",
+  "composeAnchor": "reply",
+  "replyPrefix": "comment-"
+}
+```
+
+Reading 打开当前作品或章节的原始网址，并定位到编辑器或评论。回复时请在原帖下选择官网回复按钮。最终发送、验证码及结果提示由官网处理。返回后 Reading 刷新列表，不根据页面关闭推断发布成功。没有有效编号或编号重复的评论不会按列表顺序生成回复地址。两个字段只接受以字母开头的字母、数字、下划线与连字符，最多 64 字符，不接受脚本或网址。
+
+如果站点支持 JSON 接口，请使用 community 下的 publish 和 reply 配置原生编辑器。同一类评论只选一种接入方式。发版前检查未登录、已登录、读缓存、刷新、首条与末条回复，以及作品和章节是否各自指向正确的网址。
