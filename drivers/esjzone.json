@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "one.esjzone.reading",
   "name": "ESJ Zone",
-  "version": 2,
+  "version": 3,
   "format": "html",
   "baseUrl": "https://www.esjzone.one/",
   "catalog": "/list-21/",
@@ -23,7 +23,7 @@
   },
   "webAccount": {
     "login": "/my/login",
-    "profile": "/my/profile.html",
+    "profile": "/list-21/",
     "logout": "/my/logout",
     "account": ".account-link .user-name"
   }
