@@ -1,17 +1,21 @@
 # Reading 书源仓库
 
-在 Reading 的「我的 → 设置 → 书源扩展」中添加以下索引网址：
+在 Reading 的「我的 → 设置 → 书源扩展」选择「添加 Reading 书源仓库」。手动添加时可以使用仓库主页或以下索引地址。
 
 ```text
 https://raw.githubusercontent.com/unfo17/reading-sources/main/index.json
 ```
 
-从列表安装「机翻机器人」或「NovalPie」。安装后点击书源登录，登录后在「发现」中浏览。已有的登录状态、书签和下载保存在设备上。
+选择并安装「机翻机器人」或「NovalPie」，在已安装列表打开登录页。完成登录后，可在「发现」中浏览。更新扩展会保留设备上的登录状态、书签、阅读进度和离线缓存。
 
-## 维护书源
+## 更新规则
 
-1. 修改 `sources/` 下对应的描述文件，并增加 `version`。
-2. 运行 `python3 tools/rebuild_index.py` 生成索引和校验摘要。
-3. 将描述文件与 `index.json` 一起提交到 `main`。用户刷新仓库后可选择更新。
+1. 修改 `drivers/novelia.json` 或 `drivers/novalpie.json`。NovalPie 的浏览器规则放在 `drivers/novalpie/`。增加对应描述文件的 `version`。
+2. 运行 `python3 tools/rebuild_index.py`。命令会把浏览器规则打包到 `sources/`，并在 `index.json` 中记录描述文件的 SHA-256。
+3. 将规则、打包后的描述文件和索引一起提交到 `main`。用户在 Reading 内刷新仓库并点击「更新」后，即可使用新版规则。
 
-仓库维护书源的安装信息、显示名称与目录入口。Reading 的账号连接器负责登录、正文和下载，连接器代码变更随应用发布。[Reading 项目](https://github.com/unfo17/fork-reader) · [通用书源编写指南](https://github.com/unfo17/fork-reader/blob/codex/reader-catalogue-search/docs/SOURCE_EXTENSIONS.md)
+`driver.routes` 声明登录、目录、正文和下载路径，花括号中的参数由应用编码。`driver.fields` 使用点号取嵌套字段和竖线列出候选字段。`driver.values` 指定请求参数、会话字段和下载选项。`driver.parameters` 可按 `操作名.参数名` 重命名查询参数。
+
+NovalPie 的浏览器规则负责发送官网请求、提取章节正文、读取积分报价、提交已确认的请求并识别生成的 EPUB。应用提供官网 WebView、凭据存储、用户确认、文件校验和导入。修改这些通用能力或协议版本时需要更新应用。账号扩展由此仓库分发，第三方仓库可使用 Reading 的通用 JSON/HTML 格式。
+
+[Reading 项目](https://github.com/unfo17/fork-reader) · [通用书源编写指南](https://github.com/unfo17/fork-reader/blob/codex/reader-catalogue-search/docs/SOURCE_EXTENSIONS.md)

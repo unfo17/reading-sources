@@ -7,9 +7,17 @@ from pathlib import Path
 root = Path(__file__).resolve().parents[1]
 entries = []
 seen = set()
-for manifest in sorted((root / 'sources').glob('*.json')):
-    payload = manifest.read_bytes()
-    source = json.loads(payload)
+for driver in sorted((root / 'drivers').glob('*.json')):
+    source = json.loads(driver.read_text(encoding='utf-8'))
+    scripts = {script.stem: script.read_text(encoding='utf-8')
+               for script in sorted(driver.with_suffix('').glob('*.js'))}
+    if scripts:
+        source['driver']['scripts'] = scripts
+    manifest = root / 'sources' / driver.name
+    payload = (json.dumps(source, ensure_ascii=False, indent=2) + '\n').encode()
+    if len(payload) > 256 * 1024:
+        raise SystemExit(f'书源描述文件超过 256 KiB：{manifest.name}')
+    manifest.write_bytes(payload)
     source_id = source['id']
     if source_id in seen or source['schema'] != 1:
         raise SystemExit(f'书源 ID 重复或格式无效：{manifest.name}')

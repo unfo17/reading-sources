@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "id": "cc.novalpie.reading",
+  "name": "NovalPie",
+  "version": 2,
+  "format": "connector",
+  "connector": "novalPie",
+  "baseUrl": "https://novalpie.cc",
+  "catalogues": [
+    "novalPie",
+    "novalPieFavorites"
+  ],
+  "driver": {
+    "api": 1,
+    "routes": {
+      "home": "/",
+      "login": "/login",
+      "profile": "/users/me",
+      "refresh": "/sessions/refresh",
+      "logout": "/sessions",
+      "search": "/search",
+      "favorites": "/favorites",
+      "favoriteStatus": "/favorites/status",
+      "book": "/book/{book}",
+      "chapter": "/book/{book}/{chapter}",
+      "detail": "/novels/{book}/detail",
+      "toc": "/v2/novels/{book}/chapters",
+      "comments": "/comments",
+      "replies": "/comments/{reply}/replies"
+    },
+    "values": {
+      "apiPrefix": "/api",
+      "tokenKey": "auth_token"
+    },
+    "fields": {
+      "result": "data",
+      "user": "user",
+      "accountId": "id|user_id|username",
+      "accountName": "username|nickname|name",
+      "results": "results|favorites|items|list",
+      "total": "total|total_count|totalCount|pagination.total",
+      "pages": "pagination.pages|pagination.total_pages",
+      "limit": "pagination.limit",
+      "chapters": "chapters",
+      "chapterId": "id|chapter_id",
+      "translatedTitle": "titleZh|title_zh|translatedTitle|translated_title",
+      "chapterTitle": "title|chapter_title|titleJp|title_jp",
+      "chapterNumber": "chapter_number",
+      "downloadAllowed": "allowDownload",
+      "platform": "platform",
+      "favorite": "is_favorite|isFavorite|favorited|is_favorited|isFavorited",
+      "wrappedBook": "novel|object|favorite_novel",
+      "bookId": "novel_id|novelId",
+      "favoriteId": "object_id",
+      "fallbackId": "id",
+      "title": "title|novel_title|raw_title",
+      "tags": "tags",
+      "summary": "description|summary",
+      "cover": "photoTrueUrl|photo_true_url|photoUrl|photo_url|cover_url|cover",
+      "author": "authorName|author_name|author",
+      "chapterCount": "chapterNum|chapter_count",
+      "updated": "updatedAt|updated_at",
+      "status": "status",
+      "spans": "spans"
+    }
+  }
+}

@@ -2,9 +2,74 @@
   "schema": 1,
   "id": "cc.novalpie.reading",
   "name": "NovalPie",
-  "version": 1,
+  "version": 2,
   "format": "connector",
   "connector": "novalPie",
   "baseUrl": "https://novalpie.cc",
-  "catalogues": ["novalPie", "novalPieFavorites"]
+  "catalogues": [
+    "novalPie",
+    "novalPieFavorites"
+  ],
+  "driver": {
+    "api": 1,
+    "routes": {
+      "home": "/",
+      "login": "/login",
+      "profile": "/users/me",
+      "refresh": "/sessions/refresh",
+      "logout": "/sessions",
+      "search": "/search",
+      "favorites": "/favorites",
+      "favoriteStatus": "/favorites/status",
+      "book": "/book/{book}",
+      "chapter": "/book/{book}/{chapter}",
+      "detail": "/novels/{book}/detail",
+      "toc": "/v2/novels/{book}/chapters",
+      "comments": "/comments",
+      "replies": "/comments/{reply}/replies"
+    },
+    "values": {
+      "apiPrefix": "/api",
+      "tokenKey": "auth_token"
+    },
+    "fields": {
+      "result": "data",
+      "user": "user",
+      "accountId": "id|user_id|username",
+      "accountName": "username|nickname|name",
+      "results": "results|favorites|items|list",
+      "total": "total|total_count|totalCount|pagination.total",
+      "pages": "pagination.pages|pagination.total_pages",
+      "limit": "pagination.limit",
+      "chapters": "chapters",
+      "chapterId": "id|chapter_id",
+      "translatedTitle": "titleZh|title_zh|translatedTitle|translated_title",
+      "chapterTitle": "title|chapter_title|titleJp|title_jp",
+      "chapterNumber": "chapter_number",
+      "downloadAllowed": "allowDownload",
+      "platform": "platform",
+      "favorite": "is_favorite|isFavorite|favorited|is_favorited|isFavorited",
+      "wrappedBook": "novel|object|favorite_novel",
+      "bookId": "novel_id|novelId",
+      "favoriteId": "object_id",
+      "fallbackId": "id",
+      "title": "title|novel_title|raw_title",
+      "tags": "tags",
+      "summary": "description|summary",
+      "cover": "photoTrueUrl|photo_true_url|photoUrl|photo_url|cover_url|cover",
+      "author": "authorName|author_name|author",
+      "chapterCount": "chapterNum|chapter_count",
+      "updated": "updatedAt|updated_at",
+      "status": "status",
+      "spans": "spans"
+    },
+    "scripts": {
+      "chapter": "(() => {\n  if (location.origin !== \"{{origin}}\" ||\n      location.pathname !== {{path}} ||\n      document.readyState === 'loading') return false;\n  const article = document.querySelector('article.reader-content');\n  if (!article) return false;\n  const item = article.querySelector(':scope > .chapter-item[data-chapter-id=\"{{chapter}}\"]');\n  if (!item && article.querySelector(':scope > .chapter-item')) return false;\n  const blocks = item ? [item.querySelector(':scope > .chapter-separator + div:not([class])')] :\n    [...article.querySelectorAll(':scope > .page-container > .page-content, :scope > div:not([class])')];\n  for (const block of blocks) {\n    if (!block) continue;\n    const notice = block.querySelector('.max-w-md > .text-red-600');\n    const text = (notice?.innerText || block.innerText).trim();\n    if (notice || text.startsWith('加载章节内容失败：'))\n      return JSON.stringify({error:text});\n  }\n  const output = [];\n  let line = '';\n  const flush = () => {\n    const text = line.trim();\n    if (text) output.push(text);\n    line = '';\n  };\n  const visit = node => {\n    if (node.nodeType === Node.TEXT_NODE) {\n      line += node.textContent.replace(/\\s+/g, ' ');\n      return;\n    }\n    if (node.nodeType !== Node.ELEMENT_NODE ||\n        node.matches('script, style, template, [hidden], [aria-hidden=\"true\"], .loading-placeholder, .error-placeholder')) return;\n    if (node.tagName === 'IMG') {\n      const src = node.currentSrc || node.src;\n      if (src.startsWith('https://') && !src.includes('<!--image-->')) {\n        flush();\n        output.push('<!--image-->' + src + '<!--image-->');\n      }\n      return;\n    }\n    if (node.tagName === 'BR') {\n      flush();\n      return;\n    }\n    const block = node.matches('p, div, section, blockquote, li, h1, h2, h3, h4, h5, h6');\n    if (block) flush();\n    for (const child of node.childNodes) visit(child);\n    if (block) flush();\n  };\n  for (const block of blocks) {\n    if (!block) continue;\n    visit(block);\n    flush();\n  }\n  if (!output.length) return false;\n  const heading = item\n    ? item.querySelector(':scope > .chapter-separator > h2')?.textContent || item.dataset.chapterTitle\n    : document.querySelector('.reader-status-bar .status-chapter, .reader-status-bar-scroll .status-chapter')\n        ?.textContent.trim().match(/^.*?章-\"(.*)\"(?: \\(\\d+\\/\\d+\\))?$/)?.[1];\n  return JSON.stringify({\n    heading: heading?.replace(/\\s+/g, ' ').trim() || null,\n    paragraphs: output\n  });\n})()\n",
+      "fileInfo": "  (() => {\n    if (!({{onExport}})) return false;\n    const job = window.__readingNovalPieExport;\n    return JSON.stringify(job.blob ? {name:job.filename,length:job.blob.size} :\n      (job.failure() ? {failed:true} : null));\n  })()\n",
+      "prepareExport": "(() => {\n  if (!({{onBook}})) return;\n  const create = URL.createObjectURL;\n  const revoke = URL.revokeObjectURL;\n  const click = HTMLAnchorElement.prototype.click;\n  let candidate;\n  const job = {id: {{id}}};\n  const createEpub = function(blob) {\n    const url = create.call(this, blob);\n    if (blob instanceof Blob && blob.type === 'application/epub+zip')\n      candidate = {url, blob};\n    return url;\n  };\n  const revokeEpub = function(url) {\n    if (candidate?.url === url) candidate = undefined;\n    return revoke.call(this, url);\n  };\n  const downloadEpub = function() {\n    if ({{onExport}} && candidate?.url === this.href &&\n        /[.]epub$/i.test(this.download)) {\n      job.blob ??= candidate.blob;\n      job.filename ??= this.download;\n      return;\n    }\n    return click.call(this);\n  };\n  job.close = () => {\n    job.observer?.disconnect();\n    if (URL.createObjectURL === createEpub) URL.createObjectURL = create;\n    if (URL.revokeObjectURL === revokeEpub) URL.revokeObjectURL = revoke;\n    if (HTMLAnchorElement.prototype.click === downloadEpub)\n      HTMLAnchorElement.prototype.click = click;\n    delete window.__readingNovalPieExport;\n  };\n  URL.createObjectURL = createEpub;\n  URL.revokeObjectURL = revokeEpub;\n  HTMLAnchorElement.prototype.click = downloadEpub;\n  window.__readingNovalPieExport = job;\n\n  let opened = false;\n  let selected = false;\n  const text = element => element?.textContent.normalize('NFKC').trim() ?? '';\n  // The official modal is teleported to the body, outside book content.\n  const panel = () => [...document.body.querySelectorAll(':scope > .fixed > .modal-panel')]\n    .find(element => text(element.querySelector('h3')) === '下载');\n  const select = () => {\n    if (!({{onExport}}) || selected) return;\n    if (!opened) {\n      const download = document.querySelector('button[title=\"下载 TXT / EPUB\"]:not(:disabled)');\n      if (!download) return;\n      opened = true;\n      download.click();\n    }\n    const label = [...(panel()?.querySelectorAll('button:not(:disabled) span') ?? [])]\n      .find(span => text(span) === 'EPUB');\n    if (label) {\n      selected = true;\n      job.observer.disconnect();\n      label.closest('button').click();\n    }\n  };\n  const number = value => {\n    const match = value.match(/^[0-9]+/);\n    return match ? Number(match[0]) : null;\n  };\n  job.quote = () => {\n    if (!selected) return null;\n    const dialog = panel();\n    if (!dialog) return null;\n    const total = [...dialog.querySelectorAll('span')].find(span => text(span) === '本次合计');\n    const cost = number(text(total?.nextElementSibling));\n    const rows = [...dialog.querySelectorAll('div')].filter(row => !row.firstElementChild);\n    const balanceRow = rows.find(row => text(row).startsWith('当前积分:'));\n    const minimumRow = rows.find(row => text(row).startsWith('需满足最低积分:'));\n    const balance = number(text(balanceRow).split(':')[1]?.trim() ?? '');\n    const minimum = number(text(minimumRow).split(':')[1]?.trim() ?? '') ?? 0;\n    if (!Number.isSafeInteger(cost) || !Number.isSafeInteger(balance) ||\n        !Number.isSafeInteger(minimum)) return null;\n    const label = cost > 0 ? '支付' + cost + '积分并下载' : '开始下载';\n    const button = [...dialog.querySelectorAll('button')]\n      .find(button => text(button).replace(/\\s+/g, '') === label);\n    return button ? {\n      balance, cost, minimum,\n      available: !button.disabled && balance >= Math.max(cost, minimum), button\n    } : null;\n  };\n  job.submit = expected => {\n    const current = job.quote();\n    if (job.submitted || !current?.available ||\n        current.balance !== expected.balance || current.cost !== expected.cost ||\n        current.minimum !== expected.minimum) return false;\n    job.submitted = true;\n    current.button.click();\n    return true;\n  };\n  job.failure = () => job.submitted &&\n    [...(panel()?.querySelectorAll('div') ?? [])].some(div =>\n      !div.firstElementChild && text(div).startsWith('失败:'));\n  job.observer = new MutationObserver(select);\n  job.observer.observe(document.body, {childList:true, subtree:true, attributes:true});\n  select();\n})();\n",
+      "quote": "(() => {\n  if (!({{onExport}})) return false;\n  const current = window.__readingNovalPieExport.quote();\n  if (!current) return document.querySelector('button[title=\"此书籍不允许下载\"]')\n    ? JSON.stringify({blocked:true}) : false;\n  const {balance, cost, minimum, available} = current;\n  return JSON.stringify({balance, cost, minimum, available});\n})()\n",
+      "request": "(async () => {\n  if (location.origin !== \"{{origin}}\") return;\n  window.__readingNovalPieRequest = {{id}};\n  window.__readingNovalPieResponse = null;\n  const finish = result => {\n    if (window.__readingNovalPieRequest === {{id}})\n      window.__readingNovalPieResponse = JSON.stringify(result);\n  };\n  const request = {{request}};\n  const tokenKey = {{tokenKey}};\n  const read = store => {\n    try { return window[store].getItem(tokenKey); }\n    catch (_) { return null; }\n  };\n  const readToken = () => {\n    try {\n      const cookie = document.cookie.split('; ').find(v => v.startsWith(tokenKey + '='));\n      if (cookie) {\n        try { return decodeURIComponent(cookie.slice(tokenKey.length + 1)); }\n        catch (_) { return cookie.slice(tokenKey.length + 1); }\n      }\n    } catch (_) {}\n    return read('localStorage') || read('sessionStorage');\n  };\n  const expiresSoon = token => {\n    try {\n      const encoded = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');\n      const info = JSON.parse(atob(encoded.padEnd(Math.ceil(encoded.length / 4) * 4, '=')));\n      return Number.isFinite(info.exp) && info.exp * 1000 < Date.now() + 90000;\n    } catch (_) { return false; }\n  };\n  const deadline = Date.now() + request.deadline;\n  let token = readToken();\n  const call = async (address, method, body) => {\n    const budget = Math.min(deadline - Date.now(),\n      address === request.address ? request.timeout : 5000);\n    if (budget <= 0) return {status:0};\n    const abort = new AbortController();\n    const timer = setTimeout(() => abort.abort(), budget);\n    try {\n      const headers = {Accept:'application/json'};\n      if (token) headers.Authorization = 'Bearer ' + token;\n      if (body || method === 'POST') headers['Content-Type'] = 'application/json';\n      const response = await fetch(address, {\n        method, credentials:'same-origin', redirect:'manual', headers,\n        signal:abort.signal, ...(body ? {body:JSON.stringify(body)} : {})\n      });\n      if (response.type === 'opaqueredirect') return {status:302};\n      if (response.headers.get('cf-mitigated') === 'challenge')\n        return {status:403, challenge:true};\n      const json = response.headers.get('Content-Type')?.toLowerCase().includes('json');\n      if (response.ok && response.status !== 204 && !json) return {status:0};\n      const data = json ? await response.json() : null;\n      return {status:response.status, data};\n    } catch (_) {\n      return {status:0};\n    } finally {\n      clearTimeout(timer);\n    }\n  };\n  let renewal;\n  const renew = async () => {\n    renewal = await call({{refresh}}, 'POST');\n    if (renewal.status < 200 || renewal.status >= 300 || renewal.data?.success === false) return false;\n    const next = renewal.data?.token ?? renewal.data?.data?.token;\n    if (typeof next === 'string' && next.length) {\n      const preferred = !read('localStorage') && read('sessionStorage') ? 'sessionStorage' : 'localStorage';\n      for (const store of [preferred, 'sessionStorage']) {\n        try {\n          window[store].setItem(tokenKey, next);\n          document.cookie = tokenKey + '=; path=/; max-age=0; SameSite=Lax; Secure';\n          break;\n        } catch (_) {}\n      }\n      token = next;\n      return true;\n    }\n    token = readToken();\n    return true;\n  };\n  const retryable = status => [0, 408, 500, 502, 503, 504].includes(status);\n  try {\n    const canRenew = Boolean(token) && request.method !== 'DELETE';\n    if (canRenew && expiresSoon(token)) await renew();\n    const send = () => call(request.address, request.method, request.body);\n    let result = await send();\n    if (request.method === 'GET' && retryable(result.status)) {\n      await new Promise(resolve => setTimeout(resolve, 350));\n      result = await send();\n    }\n    if (result.status === 401 && canRenew && !renewal && await renew()) result = await send();\n    if (result.status === 401 && request.method !== 'DELETE') {\n      if (renewal && (retryable(renewal.status) || renewal.status === 429 || renewal.challenge)) {\n        result = renewal;\n      } else {\n        // An endpoint can reject access without invalidating the account.\n        const profile = request.address === {{profile}}\n            ? result : await call({{profile}}, 'GET');\n        result.signedOut = profile.status === 401;\n      }\n    }\n    if (renewal?.status >= 200 && renewal?.status < 300) result.renewed = true;\n    finish(result);\n  } catch (_) {\n    finish({status:0});\n  }\n})();\n",
+      "submit": "  (() => ({{onExport}}) && window.__readingNovalPieExport.submit({{expected}}))()\n"
+    }
+  }
 }
