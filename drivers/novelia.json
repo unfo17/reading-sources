@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "cc.novelia.reading",
   "name": "机翻机器人",
-  "version": 3,
+  "version": 4,
   "format": "connector",
   "connector": "novelia",
   "baseUrl": "https://n.novelia.cc",
@@ -156,7 +156,230 @@
         "genre": "综合",
         "range": "{period}",
         "status": "全部"
+      },
+      "login": {
+        "username": "{username}",
+        "password": "{password}",
+        "app": "n"
+      },
+      "refresh": {
+        "app": "n"
       }
+    },
+    "returns": {
+      "book": {
+        "title": {
+          "paths": [
+            "titleZh",
+            "titleJp"
+          ]
+        },
+        "author": {
+          "paths": [
+            "authors"
+          ],
+          "op": "join",
+          "item": "name",
+          "separator": "、"
+        },
+        "tags": {
+          "paths": [
+            "keywords",
+            "attentions"
+          ],
+          "op": "join",
+          "separator": " "
+        },
+        "summary": {
+          "paths": [
+            "introductionZh",
+            "introductionJp"
+          ]
+        },
+        "cover": {
+          "paths": [
+            "cover"
+          ]
+        },
+        "updated": {
+          "paths": [
+            "updateAt"
+          ],
+          "op": "seconds"
+        },
+        "complete": {
+          "paths": [
+            "type"
+          ],
+          "op": "matches",
+          "oneOf": [
+            "已完结",
+            "短篇"
+          ]
+        },
+        "chapterCount": {
+          "paths": [
+            "total"
+          ]
+        }
+      },
+      "volume": {
+        "title": {
+          "paths": [
+            "titleZh",
+            "title"
+          ]
+        },
+        "author": {
+          "paths": [
+            "authors"
+          ],
+          "op": "join",
+          "item": "name",
+          "separator": "、"
+        },
+        "tags": {
+          "paths": [
+            "keywords",
+            "attentions"
+          ],
+          "op": "join",
+          "separator": " "
+        },
+        "summary": {
+          "paths": [
+            "introduction"
+          ]
+        },
+        "cover": {
+          "paths": [
+            "cover"
+          ]
+        },
+        "updated": {
+          "paths": [
+            "updateAt"
+          ],
+          "op": "seconds"
+        },
+        "complete": {
+          "paths": [
+            "type"
+          ],
+          "op": "matches",
+          "oneOf": [
+            "已完结",
+            "短篇"
+          ]
+        },
+        "chapterCount": {
+          "paths": [
+            "total"
+          ]
+        }
+      },
+      "chapter": {
+        "id": {
+          "paths": [
+            "chapterId"
+          ]
+        },
+        "title": {
+          "paths": [
+            "titleZh",
+            "titleJp"
+          ]
+        }
+      }
+    },
+    "required": {
+      "routes": [
+        "login",
+        "refresh",
+        "logout",
+        "web",
+        "wenku",
+        "rank",
+        "folders",
+        "webFavorites",
+        "wenkuFavorites",
+        "webFavorite",
+        "wenkuFavorite",
+        "webBook",
+        "wenkuBook",
+        "webDetail",
+        "wenkuDetail",
+        "chapter",
+        "webEpub",
+        "wenkuEpub",
+        "review",
+        "replies"
+      ],
+      "fields": [
+        "account",
+        "expires",
+        "created",
+        "role",
+        "items",
+        "pages",
+        "providerId",
+        "webId",
+        "wenkuId",
+        "toc",
+        "chapterId",
+        "originalTitle",
+        "translatedTitle",
+        "wenkuTitle",
+        "paragraphs",
+        "authors",
+        "authorName",
+        "cover",
+        "updated",
+        "keywords",
+        "warnings",
+        "wenkuSummary",
+        "originalSummary",
+        "translatedSummary",
+        "type",
+        "total",
+        "volumes",
+        "volumeId",
+        "token",
+        "webFolders",
+        "wenkuFolders"
+      ],
+      "values": [
+        "app",
+        "authorizationPrefix",
+        "loginMethod",
+        "refreshMethod",
+        "logoutMethod",
+        "appField",
+        "usernameField",
+        "passwordField",
+        "tokenFormat",
+        "catalogueAgeDays",
+        "catalogueRoles",
+        "providers",
+        "translators",
+        "downloadMode",
+        "downloadTranslations",
+        "downloadFilename",
+        "downloadType",
+        "downloadKind",
+        "priorityMode",
+        "parallelMode",
+        "privateLevel",
+        "publicLevel",
+        "levelField",
+        "translationList",
+        "favoredField",
+        "translatedParagraphs",
+        "languagechinese",
+        "languagechineseJapanese",
+        "languagejapaneseChinese",
+        "languagejapanese"
+      ]
     }
   },
   "community": {
@@ -288,5 +511,43 @@
     }
   },
   "reviewOrigin": "https://forum.novelia.cc",
-  "authOrigin": "https://auth.novelia.cc"
+  "authOrigin": "https://auth.novelia.cc",
+  "menus": {
+    "web": {
+      "label": "网络小说"
+    },
+    "wenku": {
+      "label": "文库小说"
+    },
+    "syosetuRank": {
+      "label": "成为小说家吧榜单",
+      "provider": "syosetu",
+      "periods": [
+        "总计",
+        "每年",
+        "季度",
+        "每月",
+        "每周",
+        "每日"
+      ]
+    },
+    "kakuyomuRank": {
+      "label": "Kakuyomu 榜单",
+      "provider": "kakuyomu",
+      "periods": [
+        "总计",
+        "每年",
+        "每月",
+        "每周",
+        "每日"
+      ],
+      "singlePage": true
+    },
+    "webFavorites": {
+      "label": "网络小说收藏"
+    },
+    "wenkuFavorites": {
+      "label": "文库小说收藏"
+    }
+  }
 }

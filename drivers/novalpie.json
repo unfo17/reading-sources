@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "cc.novalpie.reading",
   "name": "NovalPie",
-  "version": 3,
+  "version": 4,
   "format": "connector",
   "connector": "novalPie",
   "baseUrl": "https://novalpie.cc",
@@ -97,6 +97,171 @@
         "sort_order": "desc",
         "search": "{query?}"
       }
+    },
+    "returns": {
+      "book": {
+        "title": {
+          "paths": [
+            "title",
+            "novel_title",
+            "raw_title"
+          ]
+        },
+        "author": {
+          "paths": [
+            "authorName",
+            "author_name",
+            "author"
+          ]
+        },
+        "tags": {
+          "paths": [
+            "tags"
+          ],
+          "op": "join"
+        },
+        "summary": {
+          "paths": [
+            "description",
+            "summary"
+          ],
+          "op": "html"
+        },
+        "cover": {
+          "paths": [
+            "photoTrueUrl",
+            "photo_true_url",
+            "photoUrl",
+            "photo_url",
+            "cover_url",
+            "cover"
+          ]
+        },
+        "updated": {
+          "paths": [
+            "updatedAt",
+            "updated_at"
+          ]
+        },
+        "complete": {
+          "paths": [
+            "status",
+            "spans"
+          ],
+          "op": "matches",
+          "oneOf": [
+            "completed"
+          ],
+          "contains": "完结"
+        },
+        "chapterCount": {
+          "paths": [
+            "chapterNum",
+            "chapter_count"
+          ]
+        }
+      },
+      "chapter": {
+        "id": {
+          "paths": [
+            "id",
+            "chapter_id"
+          ]
+        },
+        "title": {
+          "paths": [
+            "titleZh",
+            "title_zh",
+            "translatedTitle",
+            "translated_title",
+            "title",
+            "chapter_title",
+            "titleJp",
+            "title_jp"
+          ]
+        },
+        "translation": {
+          "paths": [
+            "titleZh",
+            "title_zh",
+            "translatedTitle",
+            "translated_title"
+          ]
+        },
+        "number": {
+          "paths": [
+            "chapter_number"
+          ]
+        }
+      }
+    },
+    "required": {
+      "routes": [
+        "home",
+        "login",
+        "profile",
+        "refresh",
+        "logout",
+        "search",
+        "favorites",
+        "favoriteStatus",
+        "book",
+        "chapter",
+        "detail",
+        "toc",
+        "comments",
+        "replies"
+      ],
+      "fields": [
+        "result",
+        "user",
+        "accountId",
+        "accountName",
+        "results",
+        "total",
+        "pages",
+        "limit",
+        "chapters",
+        "chapterId",
+        "translatedTitle",
+        "chapterTitle",
+        "chapterNumber",
+        "downloadAllowed",
+        "platform",
+        "favorite",
+        "wrappedBook",
+        "bookId",
+        "favoriteId",
+        "fallbackId",
+        "title",
+        "tags",
+        "summary",
+        "cover",
+        "author",
+        "chapterCount",
+        "updated",
+        "status",
+        "spans"
+      ],
+      "values": [
+        "apiPrefix",
+        "tokenKey"
+      ],
+      "scripts": [
+        "request",
+        "chapter",
+        "prepareExport",
+        "quote",
+        "submit",
+        "fileInfo",
+        "response",
+        "beforeExport",
+        "documentReady",
+        "readChunk",
+        "chunk",
+        "closeExport",
+        "exportReady"
+      ]
     }
   },
   "community": {
@@ -203,6 +368,14 @@
           "group_id": 0
         }
       }
+    }
+  },
+  "menus": {
+    "novalPie": {
+      "label": "NovalPie 书目"
+    },
+    "novalPieFavorites": {
+      "label": "NovalPie 收藏"
     }
   }
 }

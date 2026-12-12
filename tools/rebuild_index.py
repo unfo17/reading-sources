@@ -27,6 +27,20 @@ def validate(source):
               and base.port in (None, 443) and not base.fragment, '需要 HTTPS 网站地址')
     fmt = source['format']
     check(fmt in ('html', 'json', 'connector'), '不支持的书源格式')
+    driver = source['driver'] if fmt == 'connector' else source
+    for area, fields in driver.get('returns', {}).items():
+        check(area in ('book','detail','chapter','volume') and len(fields)<=48, '返回类型无效')
+        for key, rule in fields.items():
+            check(rule.get('op','first') in ('first','join','matches','seconds','html'), f'{key} 转换无效')
+            paths=rule['paths']
+            check(isinstance(paths,list) and 0<len(paths)<=16 and all(isinstance(p,str) and 0<len(p)<=256 for p in paths), f'{key} 路径无效')
+            check(all(isinstance(rule.get(k,''),str) for k in ('separator','item','contains')) and isinstance(rule.get('oneOf',[]),list), f'{key} 参数错误')
+    if fmt=='connector' and source['version']>=4:
+        for key in source['catalogues']:
+            menu=source['menus'][key]
+            check(menu['label'] and (not menu.get('provider') or menu.get('periods')), '栏目配置错误')
+        for section, keys in driver['required'].items():
+            check(all(driver[section].get(k) for k in keys), f'{section} 依赖缺失')
     if 'methods' in source:
         methods = source['methods']
         check(fmt == 'json' and isinstance(methods, dict), 'methods 仅适用于 JSON 书源')
@@ -79,12 +93,12 @@ def build(root, verify):
     for driver in sorted((root / 'drivers').glob('*.json')):
         try:
             source = json.loads(driver.read_bytes())
-            validate(source)
             scripts = {script.stem: script.read_text(encoding='utf-8')
                        for script in sorted(driver.with_suffix('').glob('*.js'))}
             if scripts:
                 check(source['format'] == 'connector', '声明式书源不执行脚本')
                 source['driver']['scripts'] = scripts
+            validate(source)
             manifest = root / 'sources' / driver.name
             payload = encode(source)
             check(len(payload) <= 256 * 1024, '书源描述超过 256 KiB')

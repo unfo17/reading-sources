@@ -27,10 +27,7 @@
   ],
   "fields": {
     "books": "result.items",
-    "book.title": "label",
     "detail": "result",
-    "detail.title": "label",
-    "chapter.title": "name",
     "paragraphs": "data.text",
     "book.tags": "tags",
     "detail.tags": "tags",
@@ -137,5 +134,34 @@
     "detail": "/api/books/{book}",
     "chapters": "/api/books/{book}/toc",
     "chapter": "/api/chapters/{chapter}"
+  },
+  "returns": {
+    "book": {
+      "title": {
+        "paths": [
+          "translation",
+          "label",
+          "title"
+        ]
+      }
+    },
+    "detail": {
+      "title": {
+        "paths": [
+          "translation",
+          "label",
+          "title"
+        ]
+      }
+    },
+    "chapter": {
+      "title": {
+        "paths": [
+          "translation",
+          "name",
+          "title"
+        ]
+      }
+    }
   }
 }

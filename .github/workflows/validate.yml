@@ -25,3 +25,4 @@ jobs:
             python3 tools/new_repository.py "$root" org.example.demo Demo https://books.example.org/ --template "$template"
             python3 "$root/tools/rebuild_index.py" --check
           done
+      - run: node tools/browser_test.js

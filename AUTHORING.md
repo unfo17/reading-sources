@@ -180,3 +180,32 @@ python3 tools/rebuild_index.py --check
 ```
 
 在「我的 → 设置 → 书源扩展 → 添加书源仓库」粘贴 GitHub 主页（默认 main），选择书源并安装。其他分支可以粘贴 GitHub 的 index.json 文件页或原始 HTTPS 地址。更新时保持 ID、仓库和站点不变。
+
+## 返回字段转换（Preview 43 起）
+
+第三方 JSON 书源在顶层声明 returns。book、detail、chapter 分别在列表单本、详情对象、目录单项上运行。每条规则只读取原始对象，paths 按顺序取值，已有 fields 同名映射优先。没有返回规则时保留原字段。第三方仓库使用 json 或 html，受保护的 connector 和浏览器脚本仅供内置凭据通道使用。
+
+```json
+{
+  "returns": {
+    "book": {
+      "title": {"paths":["title.zh","title.original"]},
+      "author": {"op":"join","paths":["authors"],"item":"name","separator":"、"},
+      "tags": {"op":"join","paths":["labels","genres"]},
+      "cover": {"paths":["images.large","images.small"]},
+      "complete": {"op":"matches","paths":["status"],"oneOf":["finished","short"]}
+    },
+    "detail": {
+      "summary": {"op":"html","paths":["description"]}
+    },
+    "chapter": {
+      "title": {"paths":["translation","name"]}
+    }
+  }
+}
+```
+
+- first 为默认操作，跳过 null 和空白字符串。join 合并多个字段或数组，默认以斜线分隔，item 可从对象数组提取属性。
+- matches 支持 oneOf 精确匹配或 contains 子串匹配。html 提取纯文字。seconds 将整数秒时间戳转成本地 ISO 时间字符串。
+- 每个对象最多 48 条规则，每条最多 16 个路径。规则无法执行脚本或发起请求。
+- 仅在实际网站返回对应字段时使用示例。更新后增加 version 并重新生成索引。
