@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "name": "Reading 书源仓库",
+  "extensions": [
+    {
+      "id": "cc.novalpie.reading",
+      "name": "NovalPie",
+      "version": 1,
+      "manifest": "sources/novalpie.json",
+      "sha256": "359b394c3785c6c977ecf7ad9df2aba7b8dd473f4ac6b84dfdc4296235266b13"
+    },
+    {
+      "id": "cc.novelia.reading",
+      "name": "机翻机器人",
+      "version": 1,
+      "manifest": "sources/novelia.json",
+      "sha256": "69b4cbed4d0b83f3042972ffe08cb658c70e5f780d48df52422fab0911d185d4"
+    }
+  ]
+}

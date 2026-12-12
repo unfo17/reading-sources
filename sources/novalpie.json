@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "id": "cc.novalpie.reading",
+  "name": "NovalPie",
+  "version": 1,
+  "format": "connector",
+  "connector": "novalPie",
+  "baseUrl": "https://novalpie.cc",
+  "catalogues": ["novalPie", "novalPieFavorites"]
+}

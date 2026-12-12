@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "id": "cc.novelia.reading",
+  "name": "机翻机器人",
+  "version": 1,
+  "format": "connector",
+  "connector": "novelia",
+  "baseUrl": "https://n.novelia.cc",
+  "catalogues": ["web", "wenku", "syosetuRank", "kakuyomuRank", "webFavorites", "wenkuFavorites"]
+}
