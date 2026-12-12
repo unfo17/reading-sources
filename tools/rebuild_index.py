@@ -84,6 +84,10 @@ def validate(source):
                 check(source['webAccount'].get(field), f'缺少 webAccount.{field}')
         for action in source.get('actions', []):
             check(action.get('type') in ('link', 'epub') and action.get('name') and action.get('field'), '书籍操作配置无效')
+    for feature, rule in source.get('htmlReviews', {}).items():
+        check(fmt == 'html' and feature in ('reviews', 'chapterReviews') and feature not in source.get('community', {}), '网页评论类型错误或重复')
+        check(isinstance(rule, dict) and rule.get('items') and rule.get('content'), '网页评论缺少列表或正文选择器')
+        check(all(key in ('items','content','user','quote','timestamp','ready') and isinstance(value,str) and 0 < len(value.strip()) <= 256 for key,value in rule.items()), '网页评论选择器无效')
     for area in ('community', 'volumeCommunity'):
         for feature, config in source.get(area, {}).items():
             check(feature in ('reviews', 'chapterReviews', 'favorite'), f'未知互动功能 {feature}')

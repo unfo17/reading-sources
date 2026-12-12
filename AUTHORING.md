@@ -241,3 +241,24 @@ HTML 和 JSON 扩展都可以声明以下字段。完整配置见 examples/metho
 - search 或模式专属 path 可使用 {field}。queries.search 对所有搜索模式生效，示例中的作者搜索会发送 scope=author。只填写网站可以实际处理的模式。
 - catalogLabel 为默认栏目名称。sections 按顺序追加栏目。使用 requiresLogin 时还需要配置 webAccount，没有登录能力时删除私有栏目。
 - filters 仅用于发现页的当前栏目，选项键是请求参数值，首项为默认值。每个栏目最多 12 组，每组最多 64 项。避免使用分页等已有参数名。点击应用后生效，切换栏目各自保留，重启后恢复默认。
+
+## 页面内评论（Preview 45 起）
+
+HTML 书源可用 htmlReviews.reviews 解析详情页书评，用 htmlReviews.chapterReviews 解析当前章节页评论。两者各自可选。没有独立 JSON 接口时，直接使用页面内的评论列表。仅支持读取，不能与同类型 community 配置并用。
+
+```json
+{
+  "htmlReviews": {
+    "reviews": {
+      "items": ".comments .comment",
+      "content": ".body",
+      "user": ".author",
+      "quote": "blockquote",
+      "timestamp": "time",
+      "ready": ".comments"
+    }
+  }
+}
+```
+
+items 和 content 必填。ready 用于判断页面是否加载成功，应选择没有评论时也存在的元素。其他字段均相对于每条评论。列表按网页顺序读取，包含页面内隐藏的分页，不自动请求其他页面。只需章节评论时将 reviews 换成 chapterReviews。旧版应用忽略 htmlReviews。

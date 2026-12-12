@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "one.esjzone.reading",
   "name": "ESJ Zone",
-  "version": 5,
+  "version": 6,
   "format": "html",
   "baseUrl": "https://www.esjzone.one/",
   "catalog": "/list-21/",
@@ -11,12 +11,12 @@
   "includeImages": true,
   "allowExternalCovers": true,
   "selectors": {
-    "books": ".card.mb-30",
-    "bookLink": ".card-title a[href^='/detail/']",
+    "books": ".card.mb-30, .product-item",
+    "bookLink": ".card-title a[href*='/detail/'], .product-title a[href*='/detail/']",
     "title": ".book-detail h2",
     "author": "ul.book-detail li a[href^='/tags/'], .card-other a[href^='/tags/']",
     "summary": ".description",
-    "cover": ".main-img [data-src], .main-img img, .product-gallery img",
+    "cover": ".main-img [data-src], .main-img img, .product-gallery img, .product-thumb img",
     "chapters": "#chapterList a[href*='/forum/'][href$='.html']",
     "chapterLink": "a[href]",
     "content": ".forum-content",
@@ -42,5 +42,30 @@
       "type": "link",
       "field": "@book"
     }
-  ]
+  ],
+  "sections": [
+    {
+      "name": "个人收藏",
+      "path": "/my/favorite/{page}",
+      "requiresLogin": true
+    }
+  ],
+  "htmlReviews": {
+    "reviews": {
+      "items": ".comments-section .comment",
+      "user": ".comment-title",
+      "timestamp": ".comment-meta:not(.comment-floor)",
+      "content": ".comment-text",
+      "quote": "blockquote",
+      "ready": "#content_end"
+    },
+    "chapterReviews": {
+      "items": ".comments-section .comment",
+      "user": ".comment-title",
+      "timestamp": ".comment-meta:not(.comment-floor)",
+      "content": ".comment-text",
+      "quote": "blockquote",
+      "ready": "#content_end"
+    }
+  }
 }

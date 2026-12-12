@@ -39,3 +39,5 @@ NovalPie 的浏览器规则负责发送官网请求、提取章节正文、读�
 ### Preview 44
 
 [搜索方式与发现栏目](AUTHORING.md) 支持自定义搜索模式、登录可见栏目与独立筛选。可从 [完整模板](examples/methods.json) 开始修改。
+
+ESJ Zone v6 增加登录后的个人收藏，搭配 Preview 45 及以上版本可查看作品和章节评论。
