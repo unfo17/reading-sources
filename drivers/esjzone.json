@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "one.esjzone.reading",
+  "name": "ESJ Zone",
+  "version": 1,
+  "format": "html",
+  "baseUrl": "https://www.esjzone.one/",
+  "catalog": "/list-21/",
+  "search": "/tags/{query}/",
+  "preserveLineBreaks": true,
+  "selectors": {
+    "books": ".card.mb-30",
+    "bookLink": ".card-title a[href^='/detail/']",
+    "title": ".book-detail h2",
+    "author": "ul.book-detail li a[href^='/tags/'], .card-other a[href^='/tags/']",
+    "summary": ".description",
+    "cover": ".main-img [data-src], .main-img img, .product-gallery img",
+    "chapters": "#chapterList a[href*='/forum/'][href$='.html']",
+    "chapterLink": "a[href]",
+    "content": ".forum-content"
+  }
+}

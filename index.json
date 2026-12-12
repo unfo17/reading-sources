@@ -3,6 +3,13 @@
   "name": "Reading 书源仓库",
   "extensions": [
     {
+      "id": "one.esjzone.reading",
+      "name": "ESJ Zone",
+      "version": 1,
+      "manifest": "sources/esjzone.json",
+      "sha256": "d643155346e0411325c9caeb2c2520ce79407314e018571f475e34cfe4ac7bf2"
+    },
+    {
       "id": "cc.novalpie.reading",
       "name": "NovalPie",
       "version": 2,

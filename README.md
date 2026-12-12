@@ -6,7 +6,7 @@
 https://raw.githubusercontent.com/unfo17/reading-sources/main/index.json
 ```
 
-选择并安装「机翻机器人」或「NovalPie」，在已安装列表打开登录页。完成登录后，可在「发现」中浏览。更新扩展会保留设备上的登录状态、书签、阅读进度和离线缓存。
+选择并安装需要的书源。机翻机器人和 NovalPie 可在「我的 → 设置 → 账户管理」登录。ESJ Zone 可在已安装列表打开，浏览公开原创书目、搜索和阅读公开章节；Preview 39 支持其详情页书名和正文换行。
 
 ## 更新规则
 
