@@ -5,6 +5,11 @@ import json
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
+(root / 'sources').mkdir(exist_ok=True)
+config = root / 'repository.json'
+name = json.loads(config.read_text(encoding='utf-8'))['name'] if config.exists() else '自定义书源'
+if not isinstance(name, str) or not name.strip() or len(name) > 100:
+    raise SystemExit('仓库名称应为 1 到 100 个字符')
 entries = []
 seen = set()
 for driver in sorted((root / 'drivers').glob('*.json')):
@@ -31,7 +36,7 @@ for driver in sorted((root / 'drivers').glob('*.json')):
     })
 if not entries:
     raise SystemExit('还没有可发布的书源')
-index = {'schema': 1, 'name': 'Reading 书源仓库', 'extensions': entries}
+index = {'schema': 1, 'name': name, 'extensions': entries}
 (root / 'index.json').write_text(
     json.dumps(index, ensure_ascii=False, indent=2) + '\n', encoding='utf-8',
 )

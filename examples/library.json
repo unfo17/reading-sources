@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "id": "org.example.library",
+  "name": "示例书库",
+  "version": 1,
+  "format": "json",
+  "baseUrl": "https://books.example.org/",
+  "catalog": "/api/latest?page={page}",
+  "search": "/api/search?q={query}&page={page}",
+  "webAccount": {
+    "login": "/login",
+    "profile": "/api/me",
+    "logout": "/logout",
+    "format": "json",
+    "account": "user.name"
+  },
+  "sections": [
+    {
+      "name": "排行",
+      "path": "/api/top?page={page}"
+    },
+    {
+      "name": "我的收藏",
+      "path": "/api/favorites?page={page}",
+      "requiresLogin": true
+    }
+  ],
+  "fields": {
+    "books": "result.items",
+    "book.title": "label",
+    "book.url": "href",
+    "detail": "result",
+    "detail.title": "label",
+    "detail.chapters": "toc",
+    "chapter.title": "name",
+    "chapter.url": "href",
+    "paragraphs": "data.text"
+  },
+  "actions": [
+    {
+      "name": "官网详情",
+      "type": "link",
+      "field": "website"
+    },
+    {
+      "name": "下载 EPUB",
+      "type": "epub",
+      "field": "files.epub"
+    }
+  ]
+}

@@ -8,14 +8,18 @@ https://raw.githubusercontent.com/unfo17/reading-sources/main/index.json
 
 选择并安装需要的书源。机翻机器人和 NovalPie 可在「我的 → 设置 → 账户管理」登录。ESJ Zone 第 3 版需 Preview 39 或更高版本，可在「账户管理」通过官网登录，也可在发现页直接打开，浏览公开原创书目、搜索和阅读公开章节；Preview 39 支持其详情页书名、正文换行和公开图片。
 
+## 编写自己的书源
+
+[通用扩展开发指南](AUTHORING.md) 包含可复制的 HTML 和 JSON 配置。Preview 40 起，第三方仓库也能声明官网账户、登录后栏目、分页搜索和公开 EPUB 下载。复制生成脚本和 `drivers/` 中需要的声明式配置即可创建自己的仓库。修改 `repository.json` 设置仓库名称。
+
 ## 更新规则
 
-1. 修改 `drivers/novelia.json` 或 `drivers/novalpie.json`。NovalPie 的浏览器规则放在 `drivers/novalpie/`。增加对应描述文件的 `version`。
+1. 修改 `drivers/` 中对应的 JSON 文件。NovalPie 的浏览器规则放在 `drivers/novalpie/`。增加对应描述文件的 `version`。
 2. 运行 `python3 tools/rebuild_index.py`。命令会把浏览器规则打包到 `sources/`，并在 `index.json` 中记录描述文件的 SHA-256。
 3. 将规则、打包后的描述文件和索引一起提交到 `main`。用户在 Reading 内刷新仓库并点击「更新」后，即可使用新版规则。
 
 `driver.routes` 声明登录、目录、正文和下载路径，花括号中的参数由应用编码。`driver.fields` 使用点号取嵌套字段和竖线列出候选字段。`driver.values` 指定请求参数、会话字段和下载选项。`driver.parameters` 可按 `操作名.参数名` 重命名查询参数。
 
-NovalPie 的浏览器规则负责发送官网请求、提取章节正文、读取积分报价、提交已确认的请求并识别生成的 EPUB。应用提供官网 WebView、凭据存储、用户确认、文件校验和导入。修改这些通用能力或协议版本时需要更新应用。账号扩展由此仓库分发，第三方仓库可使用 Reading 的通用 JSON/HTML 格式。
+NovalPie 的浏览器规则负责发送官网请求、提取章节正文、读取积分报价、提交已确认的请求并识别生成的 EPUB。应用提供官网 WebView、凭据存储、用户确认、文件校验和导入。修改这些通用能力或协议版本时需要更新应用。旧版 connector 仅用于兼容这两个站点。
 
 [Reading 项目](https://github.com/unfo17/fork-reader) · [通用书源编写指南](https://github.com/unfo17/fork-reader/blob/codex/reader-catalogue-search/docs/SOURCE_EXTENSIONS.md)
