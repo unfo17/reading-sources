@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "one.esjzone.reading",
   "name": "ESJ Zone",
-  "version": 4,
+  "version": 5,
   "format": "html",
   "baseUrl": "https://www.esjzone.one/",
   "catalog": "/list-21/",
@@ -19,7 +19,8 @@
     "cover": ".main-img [data-src], .main-img img, .product-gallery img",
     "chapters": "#chapterList a[href*='/forum/'][href$='.html']",
     "chapterLink": "a[href]",
-    "content": ".forum-content"
+    "content": ".forum-content",
+    "tags": ".widget-tags.hidden-lg-up a.tag[href^='/tags/']"
   },
   "webAccount": {
     "login": "/my/login",
@@ -33,6 +34,13 @@
       "id": "tags",
       "name": "标签",
       "hint": "搜索标签"
+    }
+  ],
+  "actions": [
+    {
+      "name": "官网详情",
+      "type": "link",
+      "field": "@book"
     }
   ]
 }

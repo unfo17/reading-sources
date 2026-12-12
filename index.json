@@ -5,9 +5,9 @@
     {
       "id": "one.esjzone.reading",
       "name": "ESJ Zone",
-      "version": 4,
+      "version": 5,
       "manifest": "sources/esjzone.json",
-      "sha256": "4acacf9b243e1ba220625773ca4e048537f65c97e7aface8200dc5d8268f5e93"
+      "sha256": "2837fffea82044ab34487fb8ff7c16ab105fd7926d225a36e052170ff18c8d75"
     },
     {
       "id": "cc.novalpie.reading",
