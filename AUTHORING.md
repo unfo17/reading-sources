@@ -150,3 +150,33 @@
 ### 发布前自检
 
 执行 `python3 tools/rebuild_index.py`，再执行 `python3 tools/rebuild_index.py --check`。校验会检查版本递增、重复 ID、缺失操作、请求方法、索引与文件摘要。检查通过只说明配置和生成结果一致，实际接口还需使用获授权的账户测试。
+
+## 独立仓库与方法协议（Reading Preview 42 起）
+
+在 reading-sources 根目录运行以下命令。把目录、唯一 ID、名称、网站地址改成自己的值。目标目录必须尚不存在。
+
+```sh
+python3 tools/new_repository.py ../my-books org.example.books 示例书库 https://books.example.org/
+cd ../my-books
+```
+
+编辑 drivers/library.json。模板中的路径和字段仅供演示。删除网站不提供的 actions、community 子项、登录和私有栏目。没有登录时同时删除写操作。不要提交账号、密钥或 Cookie。
+
+|调用|输入|返回值映射|
+|---|---|---|
+|catalog 和 search|页码、搜索词|fields.books 指向数组。每项 book.id、book.title，选填 book.cover、book.author、book.tags、book.summary|
+|methods.detail|{book} 取列表中的 id|fields.detail 指向对象，detail.id、detail.title，其他字段同上|
+|methods.chapters|{book} 取详情中的 id|fields.chapters 指向数组，每项 chapter.id、chapter.title|
+|methods.chapter|{chapter} 取目录中的 id|fields.paragraphs 指向字符串数组|
+|community.reviews 和 chapterReviews|书号、可选章节号、页码|list.items 和 list.pages 指向评论数组和总页数，fields 映射作者、内容和回复数|
+
+methods 的三个 GET 方法可独立省略，分别回退到 book.url、detail.chapters、chapter.url。编号按单个 URI 组件编码。请求使用同源 HTTPS。字段路径相对于当前对象，@ 表示自身。复杂站点可在自己的服务端实现以上返回结构，第三方配置不执行任意设备代码。
+
+每次修改提高 version，在自己的仓库根目录执行下列命令，将 drivers、sources、index.json、repository.json 和 tools 一并推送到自己的公开 GitHub 仓库。
+
+```sh
+python3 tools/rebuild_index.py
+python3 tools/rebuild_index.py --check
+```
+
+在「我的 → 设置 → 书源扩展 → 添加书源仓库」粘贴 GitHub 主页（默认 main），选择书源并安装。其他分支可以粘贴 GitHub 的 index.json 文件页或原始 HTTPS 地址。更新时保持 ID、仓库和站点不变。

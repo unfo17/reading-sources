@@ -27,6 +27,15 @@ def validate(source):
               and base.port in (None, 443) and not base.fragment, '需要 HTTPS 网站地址')
     fmt = source['format']
     check(fmt in ('html', 'json', 'connector'), '不支持的书源格式')
+    if 'methods' in source:
+        methods = source['methods']
+        check(fmt == 'json' and isinstance(methods, dict), 'methods 仅适用于 JSON 书源')
+        for name, path in methods.items():
+            check(name in ('detail', 'chapters', 'chapter'), '未知请求方法')
+            token = '{chapter}' if name == 'chapter' else '{book}'
+            check(isinstance(path, str) and token in path and path.startswith('/')
+                  and not path.startswith('//') and not re.search(r'[{}#\\]', path.replace(token, '1')),
+                  f'{name} 需要包含 {token} 的站内路径')
     if fmt != 'connector':
         check(source.get('catalog'), '缺少 catalog')
         check(not source.get('requiresLogin') or source.get('webAccount'), '缺少账户配置')

@@ -18,3 +18,10 @@ jobs:
           for example in Path('examples').glob('*.json'):
               validate(json.loads(example.read_bytes()))
           PY
+      - name: Build standalone repositories
+        run: |
+          for template in library community methods; do
+            root="$RUNNER_TEMP/$template"
+            python3 tools/new_repository.py "$root" org.example.demo Demo https://books.example.org/ --template "$template"
+            python3 "$root/tools/rebuild_index.py" --check
+          done

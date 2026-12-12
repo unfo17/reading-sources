@@ -29,3 +29,5 @@ https://raw.githubusercontent.com/unfo17/reading-sources/main/index.json
 NovalPie 的浏览器规则负责发送官网请求、提取章节正文、读取积分报价、提交已确认的请求并识别生成的 EPUB。应用提供官网 WebView、凭据存储、用户确认、文件校验和导入。修改这些通用能力或协议版本时需要更新应用。旧版 connector 仅用于兼容这两个站点。
 
 [Reading 项目](https://github.com/unfo17/fork-reader) · [通用书源编写指南](https://github.com/unfo17/fork-reader/blob/codex/reader-catalogue-search/docs/SOURCE_EXTENSIONS.md)
+
+[创建独立仓库和配置独立目录、正文接口](AUTHORING.md#独立仓库与方法协议reading-preview-42-起) · [完整模板](examples/methods.json)

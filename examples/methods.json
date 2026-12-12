@@ -1,0 +1,141 @@
+{
+  "schema": 1,
+  "id": "org.example.library",
+  "name": "示例书库",
+  "version": 1,
+  "format": "json",
+  "baseUrl": "https://books.example.org/",
+  "catalog": "/api/latest?page={page}",
+  "search": "/api/search?q={query}&page={page}",
+  "webAccount": {
+    "login": "/login",
+    "profile": "/api/me",
+    "logout": "/logout",
+    "format": "json",
+    "account": "user.name"
+  },
+  "sections": [
+    {
+      "name": "排行",
+      "path": "/api/top?page={page}"
+    },
+    {
+      "name": "我的收藏",
+      "path": "/api/favorites?page={page}",
+      "requiresLogin": true
+    }
+  ],
+  "fields": {
+    "books": "result.items",
+    "book.title": "label",
+    "detail": "result",
+    "detail.title": "label",
+    "chapter.title": "name",
+    "paragraphs": "data.text",
+    "book.tags": "tags",
+    "detail.tags": "tags",
+    "detail.id": "id",
+    "chapter.id": "id",
+    "book.id": "id",
+    "book.cover": "image",
+    "detail.cover": "image",
+    "chapters": "data.items"
+  },
+  "actions": [
+    {
+      "name": "官网详情",
+      "type": "link",
+      "field": "website"
+    },
+    {
+      "name": "下载 EPUB",
+      "type": "epub",
+      "field": "files.epub"
+    }
+  ],
+  "community": {
+    "reviews": {
+      "list": {
+        "path": "/api/books/{book}/comments",
+        "query": {
+          "page": "{page}"
+        },
+        "items": "data.comments",
+        "pages": "data.pages"
+      },
+      "fields": {
+        "user": "author.name",
+        "userId": "author.id",
+        "content": "text",
+        "timestamp": "createdAt",
+        "replies": "replyCount"
+      },
+      "children": "replies",
+      "publish": {
+        "method": "POST",
+        "path": "/api/books/{book}/comments",
+        "body": {
+          "text": "{content}"
+        }
+      },
+      "reply": {
+        "method": "POST",
+        "path": "/api/books/{book}/comments/{reply}/replies",
+        "body": {
+          "text": "{content}"
+        }
+      }
+    },
+    "chapterReviews": {
+      "list": {
+        "path": "/api/books/{book}/chapters/{chapter}/comments",
+        "query": {
+          "page": "{page}"
+        },
+        "items": "data.comments",
+        "pages": "data.pages"
+      },
+      "fields": {
+        "user": "author.name",
+        "userId": "author.id",
+        "content": "text",
+        "timestamp": "createdAt",
+        "replies": "replyCount"
+      },
+      "children": "replies",
+      "publish": {
+        "method": "POST",
+        "path": "/api/books/{book}/chapters/{chapter}/comments",
+        "body": {
+          "text": "{content}"
+        }
+      },
+      "reply": {
+        "method": "POST",
+        "path": "/api/books/{book}/chapters/{chapter}/comments/{reply}/replies",
+        "body": {
+          "text": "{content}"
+        }
+      }
+    },
+    "favorite": {
+      "status": {
+        "path": "/api/me/favorites/{book}"
+      },
+      "field": "saved",
+      "add": {
+        "method": "PUT",
+        "path": "/api/me/favorites/{book}"
+      },
+      "remove": {
+        "method": "DELETE",
+        "path": "/api/me/favorites/{book}"
+      }
+    }
+  },
+  "methods": {
+    "detail": "/api/books/{book}",
+    "chapters": "/api/books/{book}/toc",
+    "chapter": "/api/chapters/{chapter}"
+  }
+}
