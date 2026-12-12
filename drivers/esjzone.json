@@ -2,12 +2,14 @@
   "schema": 1,
   "id": "one.esjzone.reading",
   "name": "ESJ Zone",
-  "version": 1,
+  "version": 2,
   "format": "html",
   "baseUrl": "https://www.esjzone.one/",
   "catalog": "/list-21/",
   "search": "/tags/{query}/",
   "preserveLineBreaks": true,
+  "includeImages": true,
+  "allowExternalCovers": true,
   "selectors": {
     "books": ".card.mb-30",
     "bookLink": ".card-title a[href^='/detail/']",
@@ -18,5 +20,11 @@
     "chapters": "#chapterList a[href*='/forum/'][href$='.html']",
     "chapterLink": "a[href]",
     "content": ".forum-content"
+  },
+  "webAccount": {
+    "login": "/my/login",
+    "profile": "/my/profile.html",
+    "logout": "/my/logout",
+    "account": ".account-link .user-name"
   }
 }
