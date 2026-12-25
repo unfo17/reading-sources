@@ -68,6 +68,7 @@
       }
     }
     if ((allowMissing && response.status === 404) || (profile && [401, 403].includes(response.status))) return null;
+    if (response.status === 401) throw new Error('NovalPie 需要先登录账户才能浏览和阅读');
     if (!ok(response) || response.data?.success === false) throw new Error('NovalPie HTTP ' + response.status);
     return unwrap(response.data);
   }
@@ -217,7 +218,8 @@
     async login() {
       const result = await host.login.openWeb(origin + '/login');
       if (!result?.loggedIn) return {loggedIn: false};
-      const token = text(result.token);
+      const ls = result.localStorage && typeof result.localStorage === 'object' ? result.localStorage : {};
+      const token = text(result.token || ls.auth_token || ls.token || ls.authToken || ls.access_token || ls.jwt);
       if (token) await host.storage.set('auth_token', token);
       await host.storage.remove('signedOut');
       const verified = await account();
