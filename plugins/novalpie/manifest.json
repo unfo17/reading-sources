@@ -2,18 +2,17 @@
   "schema": 2,
   "id": "cc.novalpie.reading",
   "name": "NovalPie",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "minApp": "0.3.0",
   "description": "NovalPie 书目、搜索及收藏。",
   "icon": "icon.png",
   "entry": "source.js",
-  "entrySha256": "70d9102e9e4619d3c09d8279a7e1c3ea3ee50abad820c4ccea5d590d1f04d548",
+  "entrySha256": "354d70b173fd2eda479e13016bb688dd9de22babba6b21a146df21250177c860",
   "hosts": [
     "novalpie.cc"
   ],
   "capabilities": [
     "channels",
-    "filters",
     "list",
     "search",
     "detail",
@@ -22,6 +21,11 @@
     "reviews",
     "account",
     "login",
-    "logout"
+    "logout",
+    "chapterReviews",
+    "reviewReplies",
+    "postReview",
+    "favorite",
+    "bookUrl"
   ]
 }

@@ -5,17 +5,17 @@
     {
       "id": "one.esjzone.reading",
       "manifest": "plugins/esjzone/manifest.json",
-      "sha256": "adfc8f703b6102c8a8ccdcdecf4bff399c6b691150080bde221e8ad716e97b52"
+      "sha256": "ab260125b4d349e6b22b8e196790646890e997ae1999b289fd90b1b03f994351"
     },
     {
       "id": "cc.novalpie.reading",
       "manifest": "plugins/novalpie/manifest.json",
-      "sha256": "0d82b203c92ba036bed3aa9654c0b6d164384865419049f079d6ba985dfa8cb6"
+      "sha256": "ef909a7a71c4f5166108849e23c9028f3e650b6cc0ef0ddf58b236ffe5489046"
     },
     {
       "id": "cc.novelia.reading",
       "manifest": "plugins/novelia/manifest.json",
-      "sha256": "61b19db0fabe56d58a90d498aab5d4e5b64fbf4fe23ee8adb2042f5e4108780b"
+      "sha256": "e1fda591fdb943e1f5c9d7a851b0a998fc07f58901adbfc2536963b2b759ef0b"
     }
   ]
 }

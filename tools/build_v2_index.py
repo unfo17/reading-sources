@@ -26,6 +26,7 @@ def main():
     parser.add_argument("--check", action="store_true", help="check for generated changes")
     args = parser.parse_args()
     entries = []
+    manifests = []
     ids = set()
     for path in sorted(ROOT.glob("plugins/*/manifest.json")):
         manifest = json.loads(path.read_bytes())
@@ -33,9 +34,9 @@ def main():
         if manifest["schema"] != 2 or plugin_id in ids or manifest["entry"] != "source.js":
             raise SystemExit(f"Invalid manifest: {path.relative_to(ROOT)}")
         ids.add(plugin_id)
-        manifest["entrySha256"] = sha256(path.with_name("source.js").read_bytes()).hexdigest()
+        manifest["entrySha256"] = sha256(path.with_name(manifest["entry"]).read_bytes()).hexdigest()
         data = json_bytes(manifest)
-        write_or_check(path, data, args.check)
+        manifests.append((path, data))
         entries.append({
             "id": plugin_id,
             "manifest": path.relative_to(ROOT).as_posix(),
@@ -44,7 +45,8 @@ def main():
     if not entries:
         raise SystemExit("No plugin manifests found")
     index = {"schema": 2, "name": "Reading 书源仓库", "plugins": entries}
-    write_or_check(ROOT / "index.json", json_bytes(index), args.check)
+    for path, data in [*manifests, (ROOT / "index.json", json_bytes(index))]:
+        write_or_check(path, data, args.check)
 
 
 if __name__ == "__main__":
