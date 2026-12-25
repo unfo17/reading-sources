@@ -1,0 +1,27 @@
+{
+  "schema": 2,
+  "id": "cc.novalpie.reading",
+  "name": "NovalPie",
+  "version": "1.0.0",
+  "minApp": "0.3.0",
+  "description": "NovalPie 书目、搜索及收藏。",
+  "icon": "icon.png",
+  "entry": "source.js",
+  "entrySha256": "c63a146aae13933f4213410158a034165ff01156b56b7ec990dbc9e62f6610b1",
+  "hosts": [
+    "novalpie.cc"
+  ],
+  "capabilities": [
+    "channels",
+    "filters",
+    "list",
+    "search",
+    "detail",
+    "chapters",
+    "content",
+    "reviews",
+    "account",
+    "login",
+    "logout"
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "schema": 2,
+  "id": "one.esjzone.reading",
+  "name": "ESJ Zone",
+  "version": "1.0.0",
+  "minApp": "0.3.0",
+  "description": "ESJ Zone 原创小说、标签搜索及个人收藏。",
+  "icon": "icon.png",
+  "entry": "source.js",
+  "entrySha256": "9ccaf31b8cfd1d2b36c63d85cdc977f22c7307d6398d6514c13b707c7752a789",
+  "hosts": [
+    "www.esjzone.one"
+  ],
+  "capabilities": [
+    "channels",
+    "filters",
+    "list",
+    "search",
+    "detail",
+    "chapters",
+    "content",
+    "reviews",
+    "account",
+    "login",
+    "logout"
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "schema": 2,
+  "id": "cc.novelia.reading",
+  "name": "机翻机器人",
+  "version": "1.0.0",
+  "minApp": "0.3.0",
+  "description": "Novelia 网络小说、文库、榜单及收藏。",
+  "icon": "icon.png",
+  "entry": "source.js",
+  "entrySha256": "9324edb3454239468a54e6ad3bc10ee7e191d89c7d117721dd35a62dc6f1178d",
+  "hosts": [
+    "n.novelia.cc",
+    "auth.novelia.cc",
+    "forum.novelia.cc"
+  ],
+  "capabilities": [
+    "channels",
+    "filters",
+    "list",
+    "search",
+    "detail",
+    "chapters",
+    "content",
+    "reviews",
+    "account",
+    "login",
+    "logout"
+  ]
+}

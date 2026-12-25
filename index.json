@@ -1,27 +1,21 @@
 {
-  "schema": 1,
+  "schema": 2,
   "name": "Reading 书源仓库",
-  "extensions": [
+  "plugins": [
     {
       "id": "one.esjzone.reading",
-      "name": "ESJ Zone",
-      "version": 8,
-      "manifest": "sources/esjzone.json",
-      "sha256": "1b973164204d872eb748a669501a89237548e436c32a1d94ef20869c71a06ae3"
+      "manifest": "plugins/esjzone/manifest.json",
+      "sha256": "adfc8f703b6102c8a8ccdcdecf4bff399c6b691150080bde221e8ad716e97b52"
     },
     {
       "id": "cc.novalpie.reading",
-      "name": "NovalPie",
-      "version": 5,
-      "manifest": "sources/novalpie.json",
-      "sha256": "07ca80ca30f67ad5226b84698dd1edd4b1cc2a3b711c3d38cc83646e647316be"
+      "manifest": "plugins/novalpie/manifest.json",
+      "sha256": "20dc27e630703332d7ab35e93144861c38343aae8dc4133c4ff1b81fd66228c5"
     },
     {
       "id": "cc.novelia.reading",
-      "name": "机翻机器人",
-      "version": 5,
-      "manifest": "sources/novelia.json",
-      "sha256": "afd5a0fd322c408457819bba5ec45269d174e745af8b8e776bee2498b6cc9180"
+      "manifest": "plugins/novelia/manifest.json",
+      "sha256": "61b19db0fabe56d58a90d498aab5d4e5b64fbf4fe23ee8adb2042f5e4108780b"
     }
   ]
 }
